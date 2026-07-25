@@ -191,7 +191,7 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 filtered.forEach { listing ->
-                    ListingCard(listing = listing, lang = lang)
+                    ListingCard(listing = listing, lang = lang, onClick = { navController.navigate(Screen.NewListing.route) })
                 }
 
                 if (filtered.isEmpty()) {
@@ -238,7 +238,7 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
 }
 
 @Composable
-private fun ListingCard(listing: Listing, lang: String) {
+private fun ListingCard(listing: Listing, lang: String, onClick: () -> Unit = {}) {
     val (statusBg, statusText, statusLabel, statusLabelSw) = when (listing.status) {
         ListingStatus.Live -> Quad(FarmLime.copy(alpha = 0.18f), FarmLime, "LIVE", "INAENDELEA")
         ListingStatus.Sold -> Quad(Cream.copy(alpha = 0.12f), TextOnDarkMuted, "SOLD", "IMEUZWA")
@@ -251,7 +251,7 @@ private fun ListingCard(listing: Listing, lang: String) {
             .clip(RoundedCornerShape(18.dp))
             .background(Cream.copy(alpha = 0.07f))
             .border(1.dp, Cream.copy(alpha = if (listing.status == ListingStatus.Live) 0.18f else 0.08f), RoundedCornerShape(18.dp))
-            .clickable { }
+            .clickable { onClick() }
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

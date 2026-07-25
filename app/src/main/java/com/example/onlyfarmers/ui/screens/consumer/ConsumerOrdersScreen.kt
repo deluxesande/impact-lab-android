@@ -189,6 +189,43 @@ fun ConsumerOrdersScreen(navController: NavController, lang: String, onLangChang
                         onClick = { navController.navigate(Screen.OrderDetail.createRoute(order.ref)) },
                     )
                 }
+                if (pastOrders.isEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 52.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(text = "🛒", fontSize = 48.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = if (lang == "EN") "No orders yet" else "Hakuna oda bado",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = BoardInk,
+                        )
+                        Text(
+                            text = if (lang == "EN") "Your first delivery is one tap away"
+                                   else "Uwasilishaji wako wa kwanza uko mbali na gusa moja",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(BuyerGreen)
+                                .clickable { navController.navigate(Screen.ConsumerHome.route) { popUpTo(Screen.ConsumerHome.route) } }
+                                .padding(horizontal = 22.dp, vertical = 11.dp),
+                        ) {
+                            Text(
+                                text = if (lang == "EN") "Browse fresh produce" else "Tafuta mazao mapya",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White,
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.height(8.dp))

@@ -2,6 +2,7 @@ package com.example.onlyfarmers.ui.screens.farmer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import androidx.navigation.NavController
 import com.example.onlyfarmers.ui.components.FarmerBottomNav
 import com.example.onlyfarmers.ui.components.FarmerTab
 import com.example.onlyfarmers.ui.components.LangPill
+import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
 import com.example.onlyfarmers.ui.theme.FarmLime
@@ -86,7 +88,16 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                     color = Cream,
                 )
-                LangPill(selected = lang, onSelect = onLangChange, onDark = true)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MicRecordButton(
+                        idleBackground = Cream.copy(alpha = 0.12f),
+                        idleTint = Cream,
+                    )
+                    LangPill(selected = lang, onSelect = onLangChange, onDark = true)
+                }
             }
 
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {

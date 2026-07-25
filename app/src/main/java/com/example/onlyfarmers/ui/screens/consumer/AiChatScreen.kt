@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.onlyfarmers.ui.components.LangPill
+import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.BuyerGreen
@@ -328,20 +328,12 @@ fun AiChatScreen(navController: NavController, lang: String, onLangChange: (Stri
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(BoardInk),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Mic,
-                    contentDescription = "Voice",
-                    tint = FarmLime,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+            MicRecordButton(
+                size = 52.dp,
+                iconSize = 24.dp,
+                idleBackground = BoardInk,
+                idleTint = FarmLime,
+            )
         }
     }
 }

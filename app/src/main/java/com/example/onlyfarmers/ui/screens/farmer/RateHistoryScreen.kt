@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
 import com.example.onlyfarmers.ui.theme.FarmLime
@@ -124,6 +126,10 @@ fun RateHistoryScreen(navController: NavController, lang: String, onLangChange: 
                         color = Cream,
                     )
                 }
+                MicRecordButton(
+                    idleBackground = Cream.copy(alpha = 0.12f),
+                    idleTint = Cream,
+                )
             }
 
             // Big current rate

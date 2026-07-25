@@ -21,11 +21,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.onlyfarmers.ui.components.FarmerBottomNav
 import com.example.onlyfarmers.ui.components.FarmerTab
+import com.example.onlyfarmers.ui.components.MicRecordButton
+import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
 import com.example.onlyfarmers.ui.theme.FarmLime
@@ -274,7 +279,7 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                                 .height(66.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .border(1.5.dp, BoardInk.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
-                                .clickable { },
+                                .clickable { navController.popBackStack() },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
@@ -293,7 +298,7 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                                 .height(66.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(BoardInk)
-                                .clickable { },
+                                .clickable { navController.navigate(Screen.FarmerDashboard.route) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -312,15 +317,12 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(26.dp)
-                                .clip(CircleShape)
-                                .background(BoardInk),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Rounded.Mic, null, tint = FarmLime, modifier = Modifier.size(15.dp))
-                        }
+                        MicRecordButton(
+                            size = 26.dp,
+                            iconSize = 15.dp,
+                            idleBackground = BoardInk,
+                            idleTint = FarmLime,
+                        )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = if (lang == "EN") "Listen and respond by voice" else "Nisikilizie kwa sauti",
@@ -353,12 +355,8 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 12.dp)
-                            .border(
-                                width = 0.dp,
-                                color = Color.Transparent,
-                                shape = RoundedCornerShape(0.dp),
-                            ),
+                            .clickable { navController.navigate(Screen.FarmerOrderDetail.createRoute(order.buyer)) }
+                            .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {

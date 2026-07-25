@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.BuyerGreen
 import com.example.onlyfarmers.ui.theme.ConsumerBg
@@ -150,7 +151,7 @@ fun NotificationsScreen(navController: NavController, lang: String, onLangChange
                             modifier = Modifier.padding(vertical = 4.dp),
                         )
                     }
-                    NotifCard(notif = notif, lang = lang)
+                    NotifCard(notif = notif, lang = lang, onClick = { navController.navigate(Screen.ConsumerOrders.route) })
                 }
             }
         }
@@ -158,7 +159,7 @@ fun NotificationsScreen(navController: NavController, lang: String, onLangChange
 }
 
 @Composable
-private fun NotifCard(notif: Notif, lang: String) {
+private fun NotifCard(notif: Notif, lang: String, onClick: () -> Unit = {}) {
     val (iconBg, iconTint, icon) = when (notif.type) {
         NotifType.Delivery -> Triple(SavingsOrange.copy(alpha = 0.12f), SavingsOrange, Icons.Rounded.LocalShipping)
         NotifType.Order -> Triple(BuyerGreen.copy(alpha = 0.12f), BuyerGreen, Icons.Rounded.CheckCircle)
@@ -171,7 +172,7 @@ private fun NotifCard(notif: Notif, lang: String) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(if (notif.unread) Color.White else LightSurface)
-            .clickable { }
+            .clickable { onClick() }
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,

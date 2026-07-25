@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -48,6 +47,7 @@ import androidx.navigation.NavController
 import com.example.onlyfarmers.ui.components.ConsumerBottomNav
 import com.example.onlyfarmers.ui.components.ConsumerTab
 import com.example.onlyfarmers.ui.components.LangPill
+import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.BuyerGreen
@@ -215,20 +215,12 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
                         )
                     }
                     Spacer(Modifier.width(14.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(FarmLime),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Mic,
-                            contentDescription = null,
-                            tint = BoardInk,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
+                    MicRecordButton(
+                        size = 56.dp,
+                        iconSize = 28.dp,
+                        idleBackground = FarmLime,
+                        idleTint = BoardInk,
+                    )
                 }
             }
 

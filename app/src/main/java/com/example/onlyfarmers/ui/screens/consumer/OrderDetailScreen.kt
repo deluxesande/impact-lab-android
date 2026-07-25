@@ -29,6 +29,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +74,7 @@ fun OrderDetailScreen(navController: NavController, orderRef: String, lang: Stri
     val subtotal = orderItems.sumOf { it.price }
     val mallTotal = orderItems.sumOf { it.mallPrice }
     val saved = mallTotal - subtotal
+    var calling by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize().background(ConsumerBg)) {
         Column(
@@ -331,8 +336,8 @@ fun OrderDetailScreen(navController: NavController, orderRef: String, lang: Stri
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(BoardInk)
-                                .clickable { },
+                                .background(if (calling) BuyerGreen else BoardInk)
+                                .clickable { calling = !calling },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Rounded.Phone, null, tint = Color.White, modifier = Modifier.size(18.dp))

@@ -23,7 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,7 +70,7 @@ private data class CartItem(
     val tint: Color,
 )
 
-private val cartItems = listOf(
+private val initialCartItems = listOf(
     CartItem("Tomatoes", "Nyanya", 90, 180, "kg", Color(0xFFE8E6DF)),
     CartItem("Sukuma wiki", "Sukuma wiki", 75, 135, "bunches", Color(0xFFE4E8DD)),
 )
@@ -75,6 +78,8 @@ private val cartItems = listOf(
 // S5 — Basket · savings + swap
 @Composable
 fun CartScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
+    var items by remember { mutableStateOf(initialCartItems) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -111,7 +116,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = if (lang == "EN") "3 items" else "vitu 3",
+                text = if (lang == "EN") "${items.size} items" else "vitu ${items.size}",
                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                 color = TextMuted,
             )
@@ -123,8 +128,8 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp),
         ) {
-            // Savings banner
-            Row(
+            // Savings banner + summary only shown when cart has items
+            if (items.isNotEmpty()) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
@@ -170,12 +175,59 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
             Spacer(Modifier.height(14.dp))
 
             // Cart items
-            cartItems.forEach { item ->
-                CartItemRow(item = item, lang = lang)
+            items.forEach { item ->
+                CartItemRow(item = item, lang = lang, onRemove = { items = items - item })
                 Spacer(Modifier.height(11.dp))
             }
 
-            // AI swap suggestion (dashed green border)
+            if (items.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 56.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(LightSurface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.ShoppingBag, null, tint = TextMuted, modifier = Modifier.size(36.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = if (lang == "EN") "Your basket is empty" else "Kikapu chako kipo tupu",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = BoardInk,
+                    )
+                    Text(
+                        text = if (lang == "EN") "Browse fresh produce from local farmers"
+                               else "Tafuta mazao ya soko kutoka kwa wakulima wa karibu",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(BoardInk)
+                            .clickable { navController.navigate(Screen.ConsumerHome.route) { popUpTo(Screen.ConsumerHome.route) { inclusive = false } } }
+                            .padding(horizontal = 22.dp, vertical = 12.dp),
+                    ) {
+                        Text(
+                            text = if (lang == "EN") "Shop now" else "Nunua sasa",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            color = Cream,
+                        )
+                    }
+                }
+            }
+
+            // AI swap suggestion + order summary (only when cart has items)
+            if (items.isNotEmpty()) {
             val swapBorderColor = BuyerGreen
             val swapCornerRadius = 16.dp
             Column(
@@ -272,11 +324,13 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                 )
             }
 
+            } // end if (items.isNotEmpty())
+
             Spacer(Modifier.height(80.dp))
         }
 
-        // Sticky CTA
-        Column(
+        // Sticky CTA — hidden when cart is empty
+        if (items.isNotEmpty()) Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color.White)
@@ -319,7 +373,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
 }
 
 @Composable
-private fun CartItemRow(item: CartItem, lang: String) {
+private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {}) {
     var qty by remember { mutableIntStateOf(2) }
 
     Row(
@@ -376,11 +430,16 @@ private fun CartItemRow(item: CartItem, lang: String) {
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(LightSurface)
-                    .clickable { if (qty > 1) qty-- },
+                    .background(if (qty == 1) Color(0xFFFCEFEB) else LightSurface)
+                    .clickable { if (qty > 1) qty-- else onRemove() },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Remove, contentDescription = "Decrease", tint = BoardInk, modifier = Modifier.size(16.dp))
+                Icon(
+                    imageVector = if (qty == 1) Icons.Rounded.DeleteOutline else Icons.Rounded.Remove,
+                    contentDescription = "Decrease",
+                    tint = if (qty == 1) Color(0xFFCD5524) else BoardInk,
+                    modifier = Modifier.size(16.dp),
+                )
             }
             Text(
                 text = "$qty ${item.unit}",

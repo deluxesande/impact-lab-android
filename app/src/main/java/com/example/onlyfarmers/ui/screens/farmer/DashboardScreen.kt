@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
@@ -43,6 +42,7 @@ import androidx.navigation.NavController
 import com.example.onlyfarmers.ui.components.FarmerBottomNav
 import com.example.onlyfarmers.ui.components.FarmerTab
 import com.example.onlyfarmers.ui.components.LangPill
+import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
@@ -249,12 +249,12 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier.size(52.dp).clip(CircleShape).background(FarmLime),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.Mic, null, tint = BoardInk, modifier = Modifier.size(26.dp))
-                }
+                MicRecordButton(
+                    size = 52.dp,
+                    iconSize = 26.dp,
+                    idleBackground = FarmLime,
+                    idleTint = BoardInk,
+                )
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

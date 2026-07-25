@@ -29,6 +29,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,7 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.components.LangPill
+import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
 import com.example.onlyfarmers.ui.theme.FarmLime
@@ -113,6 +119,10 @@ fun FarmerNotificationsScreen(navController: NavController, lang: String, onLang
                         color = FarmLime,
                     )
                 }
+                MicRecordButton(
+                    idleBackground = Cream.copy(alpha = 0.12f),
+                    idleTint = Cream,
+                )
             }
 
             if (unreadCount > 0) {
@@ -146,7 +156,7 @@ fun FarmerNotificationsScreen(navController: NavController, lang: String, onLang
                             modifier = Modifier.padding(vertical = 4.dp),
                         )
                     }
-                    FarmerNotifCard(notif = notif, lang = lang)
+                    FarmerNotifCard(notif = notif, lang = lang, onClick = { navController.navigate(Screen.FarmerOrders.route) })
                 }
             }
         }
@@ -154,7 +164,7 @@ fun FarmerNotificationsScreen(navController: NavController, lang: String, onLang
 }
 
 @Composable
-private fun FarmerNotifCard(notif: FarmerNotif, lang: String) {
+private fun FarmerNotifCard(notif: FarmerNotif, lang: String, onClick: () -> Unit = {}) {
     val (bgAlpha, iconTint, icon) = when (notif.type) {
         FarmerNotifType.Order -> Triple(0.14f, FarmLime, Icons.Rounded.ReceiptLong)
         FarmerNotifType.Rate -> if (notif.title.contains("up") || notif.titleSw.contains("imepanda"))
@@ -169,7 +179,7 @@ private fun FarmerNotifCard(notif: FarmerNotif, lang: String) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(if (notif.unread) Cream.copy(alpha = 0.10f) else Cream.copy(alpha = 0.05f))
-            .clickable { }
+            .clickable { onClick() }
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,

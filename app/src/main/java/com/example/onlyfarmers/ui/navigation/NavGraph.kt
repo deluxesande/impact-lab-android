@@ -31,6 +31,7 @@ import com.example.onlyfarmers.ui.screens.farmer.DashboardScreen
 import com.example.onlyfarmers.ui.screens.farmer.EarningsScreen
 import com.example.onlyfarmers.ui.screens.farmer.FarmerListingsScreen
 import com.example.onlyfarmers.ui.screens.farmer.FarmerNotificationsScreen
+import com.example.onlyfarmers.ui.screens.farmer.FarmerOrderDetailScreen
 import com.example.onlyfarmers.ui.screens.farmer.FarmerProfileScreen
 import com.example.onlyfarmers.ui.screens.farmer.NewListingScreen
 import com.example.onlyfarmers.ui.screens.farmer.OrdersScreen
@@ -89,6 +90,13 @@ fun NavGraph(navController: NavHostController = rememberNavController()) {
         composable(Screen.FarmerDashboard.route) { DashboardScreen(navController, lang, { lang = it }) }
         composable(Screen.NewListing.route) { NewListingScreen(navController, lang, { lang = it }) }
         composable(Screen.FarmerOrders.route) { OrdersScreen(navController, lang, { lang = it }) }
+        composable(
+            route = Screen.FarmerOrderDetail.route,
+            arguments = listOf(navArgument("ref") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val ref = backStackEntry.arguments?.getString("ref") ?: ""
+            FarmerOrderDetailScreen(navController, ref, lang, { lang = it })
+        }
         composable(Screen.Earnings.route) { EarningsScreen(navController, lang, { lang = it }) }
         composable(Screen.FarmerProfile.route) { FarmerProfileScreen(navController, lang, { lang = it }) }
         composable(Screen.FarmerNotifications.route) { FarmerNotificationsScreen(navController, lang, { lang = it }) }

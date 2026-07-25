@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.ui.components.MicRecordButton
+import com.example.onlyfarmers.ui.components.rememberCameraCaptureState
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
@@ -56,16 +58,19 @@ import com.example.onlyfarmers.ui.theme.TextOnDarkMuted
 fun NewListingScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var kgQty by remember { mutableIntStateOf(48) }
     val totalEarnings = kgQty * 45
+    val camera = rememberCameraCaptureState()
+    val photoTaken = camera.captured
 
     Column(modifier = Modifier.fillMaxSize().background(BoardInk)) {
-        // Camera viewfinder
+        // Camera viewfinder — tap to capture / retake
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(300.dp)
                 .background(
                     Brush.linearGradient(colors = listOf(Color(0xFF3A3F2F), Color(0xFF454B38)))
-                ),
+                )
+                .clickable { camera.launch() },
         ) {
             // Status + close
             Row(
@@ -94,18 +99,47 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                     ),
                     color = Cream.copy(alpha = 0.8f),
                 )
-                Spacer(Modifier.size(36.dp))
+                MicRecordButton(
+                    size = 36.dp,
+                    iconSize = 18.dp,
+                    idleBackground = BoardInk.copy(alpha = 0.6f),
+                    idleTint = FarmLime,
+                )
             }
 
-            // Scan frame
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth()
-                    .padding(horizontal = 44.dp)
-                    .height(140.dp)
-                    .border(2.dp, FarmLime, RoundedCornerShape(14.dp)),
-            )
+            // Scan frame (viewfinder state only)
+            if (!photoTaken) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxWidth()
+                        .padding(horizontal = 44.dp)
+                        .height(140.dp)
+                        .border(2.dp, FarmLime, RoundedCornerShape(14.dp)),
+                )
+                Text(
+                    text = if (lang == "EN") "TAP TO CAPTURE" else "GUSA KUPIGA PICHA",
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 68.dp),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 0.08.em,
+                        fontSize = 10.sp,
+                    ),
+                    color = FarmLime.copy(alpha = 0.65f),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(bottom = 44.dp)
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(FarmLime),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Check, null, tint = BoardInk, modifier = Modifier.size(28.dp))
+                }
+            }
 
             // AI scan result bar
             Row(
@@ -123,15 +157,16 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(FarmLime),
+                        .background(if (photoTaken) FarmLime else Cream.copy(alpha = 0.3f)),
                 )
                 Text(
-                    text = "Tomatoes · Grade A · ~${kgQty} kg",
+                    text = if (photoTaken) "Tomatoes · Grade A · ~${kgQty} kg"
+                           else if (lang == "EN") "Point camera at your produce" else "Elekeza kamera kwenye mazao yako",
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = Cream,
+                    color = if (photoTaken) Cream else Cream.copy(alpha = 0.5f),
                 )
             }
         }

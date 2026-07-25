@@ -39,5 +39,8 @@ sealed class Screen(val route: String) {
     object FarmerDashboard : Screen("farmer/dashboard")
     object NewListing : Screen("farmer/new_listing")
     object FarmerOrders : Screen("farmer/orders")
+    object FarmerOrderDetail : Screen("farmer/orders/{ref}") {
+        fun createRoute(ref: String) = "farmer/orders/$ref"
+    }
     object Earnings : Screen("farmer/earnings")
 }

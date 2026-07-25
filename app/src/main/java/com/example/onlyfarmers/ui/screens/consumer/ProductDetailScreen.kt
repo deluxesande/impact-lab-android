@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.BuyerGreen
 import com.example.onlyfarmers.ui.theme.ConsumerBg
@@ -369,7 +370,7 @@ fun ProductDetailScreen(navController: NavController, productName: String, lang:
                     .height(54.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(BoardInk)
-                    .clickable { navController.popBackStack() },
+                    .clickable { navController.navigate(Screen.Cart.route) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
