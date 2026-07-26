@@ -1,5 +1,8 @@
 package com.example.onlyfarmers.ui.screens.consumer
 
+import android.os.Handler
+import android.os.Looper
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.data.ApiListing
+import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.ui.components.ConsumerBottomNav
 import com.example.onlyfarmers.ui.components.ConsumerTab
 import com.example.onlyfarmers.ui.components.LangPill
@@ -81,7 +87,20 @@ private val sampleProduce = listOf(
 @Composable
 fun HomeScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var selectedCategory by remember { mutableStateOf("All") }
+    var backendProduce by remember { mutableStateOf<List<Produce>?>(null) }
+    var backendError by remember { mutableStateOf<String?>(null) }
     val categories = listOf("All", "Vegetables", "Fruit", "Grains")
+    val visibleProduce = backendProduce?.takeIf { it.isNotEmpty() } ?: sampleProduce
+
+    LaunchedEffect(Unit) {
+        Thread {
+            val result = runCatching { OnlyFarmersApi.consumerListings().mapIndexed { index, listing -> listing.toProduce(index) } }
+            Handler(Looper.getMainLooper()).post {
+                result.onSuccess { backendProduce = it }
+                    .onFailure { backendError = it.message }
+            }
+        }.start()
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(ConsumerBg)) {
         Column(
@@ -286,8 +305,17 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
 
             Spacer(Modifier.height(12.dp))
 
+            Text(
+                text = if (backendProduce != null) "BACKEND LIVE" else backendError?.let { "SAMPLE DATA" } ?: "LOADING BACKEND",
+                modifier = Modifier.padding(horizontal = 18.dp),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+                color = if (backendProduce != null) BuyerGreen else TextMuted,
+            )
+
+            Spacer(Modifier.height(8.dp))
+
             // 2-col produce grid (no LazyGrid — outer column is already scrollable)
-            sampleProduce.chunked(2).forEach { row ->
+            visibleProduce.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -315,6 +343,22 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
+}
+
+private fun ApiListing.toProduce(index: Int): Produce {
+    val palette = listOf(Color(0xFFE8E6DF), Color(0xFFE4E8DD), Color(0xFFEAE6D8), Color(0xFFE6E4DD))
+    val price = pricePerKg.toInt().coerceAtLeast(0)
+    return Produce(
+        name = produceType.ifBlank { "Produce" },
+        nameKi = produceType.ifBlank { "Mazao" },
+        price = price,
+        unit = "/kg",
+        mallPrice = (price * 2).coerceAtLeast(price),
+        farmer = "Backend farmer",
+        region = "Impact Lab API",
+        savingsPct = if (price > 0) 50 else null,
+        tint = palette[index % palette.size],
+    )
 }
 
 @Composable

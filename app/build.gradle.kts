@@ -33,6 +33,11 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+    val apiBaseUrl = providers.gradleProperty("onlyfarmers.apiBaseUrl").orElse("http://192.168.3.94:3000")
+    defaultConfig {
+        buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.get()}\"")
     }
 }
 

@@ -1,5 +1,8 @@
 package com.example.onlyfarmers.ui.screens
 
+import android.os.Handler
+import android.os.Looper
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +50,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.navigation.NavController
+import com.example.onlyfarmers.data.BackendSession
+import com.example.onlyfarmers.data.OnlyFarmersApi
+import com.example.onlyfarmers.data.SessionStore
+import com.example.onlyfarmers.data.backendUserId
 import com.example.onlyfarmers.ui.components.LangPill
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
@@ -55,6 +62,7 @@ import com.example.onlyfarmers.ui.theme.ConsumerBg
 import com.example.onlyfarmers.ui.theme.Cream
 import com.example.onlyfarmers.ui.theme.FarmLime
 import com.example.onlyfarmers.ui.theme.LightSurface
+import com.example.onlyfarmers.ui.theme.SavingsOrange
 import com.example.onlyfarmers.ui.theme.TextMuted
 import com.example.onlyfarmers.ui.theme.TextSubtle
 
@@ -73,6 +81,42 @@ fun AuthScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    fun continueToApp() {
+        val destination = if (isFarmer) Screen.FarmerDashboard.route else Screen.ConsumerHome.route
+        navController.navigate(destination) {
+            popUpTo(Screen.Splash.route) { inclusive = true }
+        }
+    }
+
+    fun signIn() {
+        if (loading) return
+        val trimmedEmail = email.trim()
+        if (!trimmedEmail.contains("@") || password.isBlank()) {
+            errorMessage = if (lang == "EN") "Enter your email and password." else "Weka barua pepe na nenosiri."
+            return
+        }
+        loading = true
+        errorMessage = null
+        val session = BackendSession(
+            userId = trimmedEmail.backendUserId(),
+            role = if (isFarmer) "farmer" else "consumer",
+        )
+        Thread {
+            val result = runCatching { OnlyFarmersApi.checkSession(session) }
+            Handler(Looper.getMainLooper()).post {
+                loading = false
+                result.onSuccess {
+                    SessionStore.current = session
+                    continueToApp()
+                }.onFailure { error ->
+                    errorMessage = error.message ?: "Backend unavailable. Start impact-lab with AUTH_DEV_BYPASS=1."
+                }
+            }
+        }.start()
+    }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = accent,
@@ -184,13 +228,8 @@ fun AuthScreen(
 
             // Sign in CTA
             Button(
-                onClick = {
-                    val destination = if (isFarmer) Screen.FarmerDashboard.route
-                                      else Screen.ConsumerHome.route
-                    navController.navigate(destination) {
-                        popUpTo(Screen.Splash.route) { inclusive = true }
-                    }
-                },
+                onClick = { signIn() },
+                enabled = !loading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(62.dp),
@@ -201,8 +240,19 @@ fun AuthScreen(
                 ),
             ) {
                 Text(
-                    text = if (lang == "EN") "Sign in" else "Ingia",
+                    text = if (loading) {
+                        if (lang == "EN") "Connecting…" else "Inaunganisha…"
+                    } else if (lang == "EN") "Sign in" else "Ingia",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                )
+            }
+
+            errorMessage?.let { message ->
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SavingsOrange,
                 )
             }
 

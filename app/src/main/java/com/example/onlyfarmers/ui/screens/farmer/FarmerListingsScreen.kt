@@ -1,5 +1,8 @@
 package com.example.onlyfarmers.ui.screens.farmer
 
+import android.os.Handler
+import android.os.Looper
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.data.ApiListing
+import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.ui.components.FarmerBottomNav
 import com.example.onlyfarmers.ui.components.FarmerTab
 import com.example.onlyfarmers.ui.components.LangPill
@@ -83,15 +89,28 @@ private val filterTabs = listOf("All", "Live", "Sold", "Expired")
 @Composable
 fun FarmerListingsScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var selectedFilter by remember { mutableStateOf("All") }
+    var backendListings by remember { mutableStateOf<List<Listing>?>(null) }
+    var backendError by remember { mutableStateOf<String?>(null) }
+    val visibleListings = backendListings?.takeIf { it.isNotEmpty() } ?: allListings
 
-    val filtered = when (selectedFilter) {
-        "Live" -> allListings.filter { it.status == ListingStatus.Live }
-        "Sold" -> allListings.filter { it.status == ListingStatus.Sold }
-        "Expired" -> allListings.filter { it.status == ListingStatus.Expired }
-        else -> allListings
+    LaunchedEffect(Unit) {
+        Thread {
+            val result = runCatching { OnlyFarmersApi.farmerDashboard().listings.mapIndexed { index, listing -> listing.toFarmerListing(index) } }
+            Handler(Looper.getMainLooper()).post {
+                result.onSuccess { backendListings = it }
+                    .onFailure { backendError = it.message }
+            }
+        }.start()
     }
 
-    val totalEarnings = allListings.filter { it.status == ListingStatus.Sold }.sumOf { it.earnings }
+    val filtered = when (selectedFilter) {
+        "Live" -> visibleListings.filter { it.status == ListingStatus.Live }
+        "Sold" -> visibleListings.filter { it.status == ListingStatus.Sold }
+        "Expired" -> visibleListings.filter { it.status == ListingStatus.Expired }
+        else -> visibleListings
+    }
+
+    val totalEarnings = visibleListings.filter { it.status == ListingStatus.Sold }.sumOf { it.earnings }
 
     Box(modifier = Modifier.fillMaxSize().background(BoardInk)) {
         Column(
@@ -139,13 +158,13 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 ListingStat(
-                    value = "${allListings.count { it.status == ListingStatus.Live }}",
+                    value = "${visibleListings.count { it.status == ListingStatus.Live }}",
                     label = if (lang == "EN") "live" else "inaendelea",
                     color = FarmLime,
                 )
                 Box(modifier = Modifier.width(1.dp).height(32.dp).background(Cream.copy(alpha = 0.12f)))
                 ListingStat(
-                    value = "${allListings.count { it.status == ListingStatus.Sold }}",
+                    value = "${visibleListings.count { it.status == ListingStatus.Sold }}",
                     label = if (lang == "EN") "sold" else "imeuzwa",
                     color = Cream,
                 )
@@ -185,6 +204,15 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
             }
 
             Spacer(Modifier.height(14.dp))
+
+            Text(
+                text = if (backendListings != null) "BACKEND LIVE" else backendError?.let { "SAMPLE DATA" } ?: "LOADING BACKEND",
+                modifier = Modifier.padding(horizontal = 20.dp),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+                color = if (backendListings != null) FarmLime else TextOnDarkMuted,
+            )
+
+            Spacer(Modifier.height(10.dp))
 
             Column(
                 modifier = Modifier.padding(horizontal = 20.dp),
@@ -235,6 +263,30 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
+}
+
+private fun ApiListing.toFarmerListing(index: Int): Listing {
+    val emoji = when {
+        produceType.contains("tomato", ignoreCase = true) -> "🍅"
+        produceType.contains("kale", ignoreCase = true) || produceType.contains("sukuma", ignoreCase = true) -> "🥬"
+        produceType.contains("potato", ignoreCase = true) -> "🥔"
+        produceType.contains("onion", ignoreCase = true) -> "🧅"
+        else -> "🌿"
+    }
+    val qty = quantityKg.toInt().coerceAtLeast(0)
+    val price = pricePerKg.toInt().coerceAtLeast(0)
+    return Listing(
+        emoji = emoji,
+        name = produceType.ifBlank { "Produce" },
+        nameSw = produceType.ifBlank { "Mazao" },
+        qty = qty,
+        unit = "kg",
+        pricePerUnit = price,
+        status = if (active) ListingStatus.Live else ListingStatus.Expired,
+        date = if (createdAt.isBlank()) "API" else "API",
+        ordersCount = 0,
+        earnings = 0,
+    )
 }
 
 @Composable

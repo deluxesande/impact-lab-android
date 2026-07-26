@@ -1,5 +1,8 @@
 package com.example.onlyfarmers.ui.screens.farmer
 
+import android.os.Handler
+import android.os.Looper
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,12 +49,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.components.rememberCameraCaptureState
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.Cream
 import com.example.onlyfarmers.ui.theme.FarmLime
+import com.example.onlyfarmers.ui.theme.SavingsOrange
 import com.example.onlyfarmers.ui.theme.TextOnDarkMuted
 
 // S8 — New Listing · camera → AI rate
@@ -60,6 +66,33 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
     val totalEarnings = kgQty * 45
     val camera = rememberCameraCaptureState()
     val photoTaken = camera.captured
+    var publishing by remember { mutableStateOf(false) }
+    var publishError by remember { mutableStateOf<String?>(null) }
+
+    fun publishListing() {
+        if (publishing) return
+        publishing = true
+        publishError = null
+        Thread {
+            val result = runCatching {
+                OnlyFarmersApi.createListing(
+                    produceType = "Tomatoes",
+                    quantityKg = kgQty.toDouble(),
+                    pricePerKg = 45.0,
+                )
+            }
+            Handler(Looper.getMainLooper()).post {
+                publishing = false
+                result.onSuccess {
+                    navController.navigate(Screen.FarmerDashboard.route) {
+                        popUpTo(Screen.FarmerDashboard.route) { inclusive = true }
+                    }
+                }.onFailure { error ->
+                    publishError = error.message ?: "Could not publish listing."
+                }
+            }
+        }.start()
+    }
 
     Column(modifier = Modifier.fillMaxSize().background(BoardInk)) {
         // Camera viewfinder — tap to capture / retake
@@ -373,21 +406,28 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                     .fillMaxWidth()
                     .height(70.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(FarmLime)
-                    .clickable {
-                        navController.navigate(Screen.FarmerDashboard.route) {
-                            popUpTo(Screen.FarmerDashboard.route) { inclusive = true }
-                        }
-                    },
+                    .background(if (publishing) FarmLime.copy(alpha = 0.55f) else FarmLime)
+                    .clickable { publishListing() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (lang == "EN") "PUBLISH · CHAPISHA" else "CHAPISHA · PUBLISH",
+                    text = if (publishing) {
+                        if (lang == "EN") "PUBLISHING…" else "INACHAPISHA…"
+                    } else if (lang == "EN") "PUBLISH · CHAPISHA" else "CHAPISHA · PUBLISH",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.02.em,
                     ),
                     color = BoardInk,
+                )
+            }
+
+            publishError?.let { message ->
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SavingsOrange,
                 )
             }
         }

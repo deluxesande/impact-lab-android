@@ -1,7 +1,7 @@
 # OnlyFarmers — UI progress
 
 **Stack**: Jetpack Compose · Navigation Compose 2.8.9 · Material3 · AGP 9.3.1 · Kotlin 2.1.0 · Compose BOM 2024.12.01  
-**Rule**: UI only — no Firebase, no data layer, no backend.  
+**Rule**: Native Android UI stays custom; backend integration targets existing `impact-lab` API routes only, no Clerk UI screens.  
 **Build status**: ✅ assembleDebug passing (only AutoMirrored deprecation warnings, no errors)
 
 ---
@@ -78,13 +78,16 @@ Key wiring added across sessions:
 
 ## Key architectural decisions
 
-- **No Firebase / no backend** — all data is hardcoded sample data in each screen file
-- **Auth is email + password + Google** — NOT phone/OTP (CLAUDE.md rule)
+- **Backend integration** — Android-only integration with existing `impact-lab` API contract. Uses native `HttpURLConnection`, `BuildConfig.API_BASE_URL`, `INTERNET` permission, dev cleartext HTTP for local device testing, and the backend's existing `AUTH_DEV_BYPASS=1` headers (`x-dev-user-id`, `x-dev-role`). No backend repo edits; no Clerk UI screens.
+- **Auth is email + password + Google UI** — email/password now validates backend reachability and stores an Android session identity; Google button remains visual-only until real OAuth is added.
 - **No role badge pills, no eyebrow text** (CLAUDE.md rules)
 - **CartScreen** — `items` is `mutableStateOf(initialCartItems)` inside the composable; minus button becomes delete icon at qty=1 and calls `onRemove()`; empty state shows shopping bag icon + "Shop now" CTA
 - **Empty states present in**: CartScreen, ConsumerOrdersScreen, SearchScreen, FarmerListingsScreen
 - **Camera (NewListingScreen)** — tap zone launches native Android camera capture via `ActivityResultContracts.TakePicture`, writes to app cache through FileProvider, then shows captured/check state and AI bar result.
 - **Voice/mic pattern** — shared `MicRecordButton` requests `RECORD_AUDIO`, records AAC `.m4a` files to app cache with `MediaRecorder`, toggles FarmLime bg + inverted tint while recording, and stops/releases on second tap or dispose. Present on: NewListingScreen (header), DashboardScreen, OrdersScreen (voice row), EarningsScreen (header), RateHistoryScreen (header), FarmerNotificationsScreen (header), FarmerOrderDetailScreen (header), FarmerProfileScreen (header), HomeScreen (AI Basket banner), AiChatScreen (input bar)
+- **Consumer Home** — loads `/api/consumer/listings` after sign-in and falls back to sample produce if backend is unavailable.
+- **Farmer Listings** — loads `/api/farmer/listings` after farmer sign-in and falls back to sample listings if backend is unavailable.
+- **New Listing publish** — posts to `/api/farmer/listing` and shows backend errors inline.
 - **Phone call button pattern** — `var calling by remember { mutableStateOf(false) }`; bg toggles on tap. Present on: OrderDetailScreen (consumer rider card), FarmerOrderDetailScreen (buyer card)
 - **Dashed borders** — `drawBehind + PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)`
 - **Stacked card shadow** in OrdersScreen — `drawBehind` with explicit Offset/Size math
@@ -110,8 +113,8 @@ TextOnDarkMuted #9AA78A
 
 ## What's genuinely left (if anything)
 
-All screens are built, wired, and interactive. Camera capture and mic recording are now real native Android flows. Possible next phases:
+All screens are built, wired, and interactive. Camera capture, mic recording, and Android-to-impact-lab backend hooks are now in place. Possible next phases:
 - **Animations** — shared element transitions (Home → ProductDetail), list entrance animations
 - **Onboarding gate** — first-launch detection (SharedPreferences → skip Splash for returning users)
 - **Accessibility pass** — content descriptions, min tap targets, contrast check
-- **Functional / data layer** — Firebase Auth, Firestore, Room (user explicitly deferred this)
+- **Production auth** — replace dev-bypass headers with the backend's production mobile auth/token strategy when available.
