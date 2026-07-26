@@ -16,6 +16,7 @@ import com.example.onlyfarmers.ui.screens.HelpFAQScreen
 import com.example.onlyfarmers.ui.screens.LocationPickerScreen
 import com.example.onlyfarmers.ui.screens.OnboardingScreen
 import com.example.onlyfarmers.ui.screens.SplashScreen
+import com.example.onlyfarmers.ui.screens.SignUpScreen
 import com.example.onlyfarmers.ui.screens.consumer.AccountScreen
 import com.example.onlyfarmers.ui.screens.consumer.AiChatScreen
 import com.example.onlyfarmers.ui.screens.consumer.CartScreen
@@ -59,6 +60,13 @@ fun NavGraph(navController: NavHostController = rememberNavController()) {
         ) { backStackEntry ->
             val role = backStackEntry.arguments?.getString("role") ?: "buyer"
             AuthScreen(navController = navController, role = role, lang = lang, onLangChange = { lang = it })
+        }
+        composable(
+            route = Screen.SignUp.route,
+            arguments = listOf(navArgument("role") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val role = backStackEntry.arguments?.getString("role") ?: "buyer"
+            SignUpScreen(navController = navController, role = role, lang = lang, onLangChange = { lang = it })
         }
 
         // Consumer

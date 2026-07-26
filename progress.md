@@ -14,6 +14,7 @@
 | Splash / role picker | `splash` | `ui/screens/SplashScreen.kt` |
 | Onboarding (3 slides, AnimatedContent) | `onboarding` | `ui/screens/OnboardingScreen.kt` |
 | Auth (email + password + Google) | `auth/{role}` | `ui/screens/AuthScreen.kt` |
+| Sign up (name + email + password) | `signup/{role}` | `ui/screens/SignUpScreen.kt` |
 | Location picker | `location_picker` | `ui/screens/LocationPickerScreen.kt` |
 | Help & FAQ (accordion, bilingual) | `help_faq` | `ui/screens/HelpFAQScreen.kt` |
 
@@ -56,6 +57,8 @@
 
 Key wiring added across sessions:
 - Splash → Onboarding ("New here?" link)
+- Sign-in "Create account" link → SignUp
+- SignUp "Sign in" link → Auth
 - Home header location row → LocationPicker
 - Checkout "Change" button → LocationPicker
 - Dashboard rate card (FarmLime) → RateHistory
@@ -79,7 +82,7 @@ Key wiring added across sessions:
 ## Key architectural decisions
 
 - **Backend integration** — Android-only integration with existing `impact-lab` API contract. Uses native `HttpURLConnection`, `BuildConfig.API_BASE_URL`, `INTERNET` permission, dev cleartext HTTP for local device testing, and the backend's existing `AUTH_DEV_BYPASS=1` headers (`x-dev-user-id`, `x-dev-role`). No backend repo edits; no Clerk UI screens.
-- **Auth is email + password + Google UI** — email/password now validates backend reachability and stores an Android session identity; Google button remains visual-only until real OAuth is added.
+- **Auth is email + password + Google UI** — email/password now validates backend reachability and stores an Android session identity; sign-up has its own Compose screen (`signup/{role}`); Google button remains visual-only until real OAuth is added.
 - **No role badge pills, no eyebrow text** (CLAUDE.md rules)
 - **CartScreen** — `items` is `mutableStateOf(initialCartItems)` inside the composable; minus button becomes delete icon at qty=1 and calls `onRemove()`; empty state shows shopping bag icon + "Shop now" CTA
 - **Empty states present in**: CartScreen, ConsumerOrdersScreen, SearchScreen, FarmerListingsScreen

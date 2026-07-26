@@ -8,6 +8,9 @@ sealed class Screen(val route: String) {
     object Auth : Screen("auth/{role}") {
         fun createRoute(role: String) = "auth/$role"
     }
+    object SignUp : Screen("signup/{role}") {
+        fun createRoute(role: String) = "signup/$role"
+    }
 
     // Consumer
     object ConsumerHome : Screen("consumer/home")

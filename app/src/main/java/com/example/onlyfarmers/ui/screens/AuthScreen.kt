@@ -5,6 +5,7 @@ import android.os.Looper
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -310,6 +311,22 @@ fun AuthScreen(
                         color = BoardInk,
                     )
                 }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Text(
+                    text = if (lang == "EN") "New here? " else "Mgeni hapa? ",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextMuted,
+                )
+                Text(
+                    text = if (lang == "EN") "Create account" else "Fungua akaunti",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = accent,
+                    modifier = Modifier.clickable { navController.navigate(Screen.SignUp.createRoute(role)) },
+                )
             }
 
             Spacer(Modifier.height(32.dp))
