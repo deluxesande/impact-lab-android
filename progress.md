@@ -82,7 +82,7 @@ Key wiring added across sessions:
 ## Key architectural decisions
 
 - **Backend integration** — Android-only integration with existing `impact-lab` API contract. Uses native `HttpURLConnection`, `BuildConfig.API_BASE_URL`, `INTERNET` permission, dev cleartext HTTP for local device testing, and the backend's existing `AUTH_DEV_BYPASS=1` headers (`x-dev-user-id`, `x-dev-role`). No backend repo edits; no Clerk UI screens.
-- **Auth is email + password + Google UI** — email/password now validates backend reachability and stores an Android session identity; sign-up has its own Compose screen (`signup/{role}`); Google button remains visual-only until real OAuth is added.
+- **Auth is email + password + Google UI** — email/password now validates backend reachability and stores an Android session identity; sign-up has its own Compose screen (`signup/{role}`); Google sign-in and sign-up buttons now create/check the Android backend dev-bypass session without Clerk UI.
 - **No role badge pills, no eyebrow text** (CLAUDE.md rules)
 - **CartScreen** — `items` is `mutableStateOf(initialCartItems)` inside the composable; minus button becomes delete icon at qty=1 and calls `onRemove()`; empty state shows shopping bag icon + "Shop now" CTA
 - **Empty states present in**: CartScreen, ConsumerOrdersScreen, SearchScreen, FarmerListingsScreen
@@ -120,4 +120,4 @@ All screens are built, wired, and interactive. Camera capture, mic recording, an
 - **Animations** — shared element transitions (Home → ProductDetail), list entrance animations
 - **Onboarding gate** — first-launch detection (SharedPreferences → skip Splash for returning users)
 - **Accessibility pass** — content descriptions, min tap targets, contrast check
-- **Production auth** — replace dev-bypass headers with the backend's production mobile auth/token strategy when available.
+- **Production auth** — replace dev-bypass headers with the backend's production mobile auth/token strategy when available, including real Google OAuth token exchange.

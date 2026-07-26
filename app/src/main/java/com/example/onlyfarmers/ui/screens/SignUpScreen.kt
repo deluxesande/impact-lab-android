@@ -122,6 +122,28 @@ fun SignUpScreen(
         }
     }
 
+    fun signUpWithGoogle() {
+        if (loading) return
+        loading = true
+        errorMessage = null
+        val session = BackendSession(
+            userId = "android:google:$role",
+            role = if (isFarmer) "farmer" else "consumer",
+        )
+        Thread {
+            val result = runCatching { OnlyFarmersApi.checkSession(session) }
+            Handler(Looper.getMainLooper()).post {
+                loading = false
+                result.onSuccess {
+                    SessionStore.current = session
+                    continueToApp()
+                }.onFailure { error ->
+                    errorMessage = error.message ?: "Backend unavailable. Start impact-lab with AUTH_DEV_BYPASS=1."
+                }
+            }
+        }.start()
+    }
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = accent,
         unfocusedBorderColor = LightSurface,
@@ -246,6 +268,47 @@ fun SignUpScreen(
                     } else if (lang == "EN") "Create account" else "Fungua akaunti",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.5.dp, LightSurface, RoundedCornerShape(16.dp))
+                    .background(ConsumerBg)
+                    .clickable { signUpWithGoogle() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(BoardInk.copy(alpha = 0.06f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "G",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = BoardInk,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = if (loading) {
+                            if (lang == "EN") "Connecting…" else "Inaunganisha…"
+                        } else if (lang == "EN") "Sign up with Google" else "Jisajili na Google",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = BoardInk,
+                    )
+                }
             }
 
             errorMessage?.let { message ->

@@ -119,6 +119,28 @@ fun AuthScreen(
         }.start()
     }
 
+    fun signInWithGoogle() {
+        if (loading) return
+        loading = true
+        errorMessage = null
+        val session = BackendSession(
+            userId = "android:google:$role",
+            role = if (isFarmer) "farmer" else "consumer",
+        )
+        Thread {
+            val result = runCatching { OnlyFarmersApi.checkSession(session) }
+            Handler(Looper.getMainLooper()).post {
+                loading = false
+                result.onSuccess {
+                    SessionStore.current = session
+                    continueToApp()
+                }.onFailure { error ->
+                    errorMessage = error.message ?: "Backend unavailable. Start impact-lab with AUTH_DEV_BYPASS=1."
+                }
+            }
+        }.start()
+    }
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = accent,
         unfocusedBorderColor = LightSurface,
@@ -283,7 +305,8 @@ fun AuthScreen(
                     .height(58.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .border(1.5.dp, LightSurface, RoundedCornerShape(16.dp))
-                    .background(ConsumerBg),
+                    .background(ConsumerBg)
+                    .clickable { signInWithGoogle() },
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
@@ -306,7 +329,9 @@ fun AuthScreen(
                     }
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = if (lang == "EN") "Continue with Google" else "Endelea na Google",
+                        text = if (loading) {
+                            if (lang == "EN") "Connecting…" else "Inaunganisha…"
+                        } else if (lang == "EN") "Continue with Google" else "Endelea na Google",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = BoardInk,
                     )
