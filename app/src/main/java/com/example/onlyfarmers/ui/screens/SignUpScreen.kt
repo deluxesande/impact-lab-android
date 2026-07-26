@@ -1,7 +1,5 @@
 package com.example.onlyfarmers.ui.screens
 
-import android.os.Handler
-import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.navigation.NavController
 import com.example.onlyfarmers.data.BackendSession
-import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.data.SessionStore
 import com.example.onlyfarmers.data.backendUserId
 import com.example.onlyfarmers.ui.components.LangPill
@@ -91,6 +88,11 @@ fun SignUpScreen(
         }
     }
 
+    fun startSession(session: BackendSession) {
+        SessionStore.current = session
+        continueToApp()
+    }
+
     fun signUp() {
         if (loading) return
         val trimmedEmail = email.trim()
@@ -100,48 +102,26 @@ fun SignUpScreen(
             password.length < 8 -> errorMessage = if (lang == "EN") "Password must be at least 8 characters." else "Nenosiri liwe angalau herufi 8."
             password != confirmPassword -> errorMessage = if (lang == "EN") "Passwords do not match." else "Nenosiri hazifanani."
             else -> {
-                loading = true
                 errorMessage = null
-                val session = BackendSession(
-                    userId = trimmedEmail.backendUserId(),
-                    role = if (isFarmer) "farmer" else "consumer",
+                startSession(
+                    BackendSession(
+                        userId = trimmedEmail.backendUserId(),
+                        role = if (isFarmer) "farmer" else "consumer",
+                    ),
                 )
-                Thread {
-                    val result = runCatching { OnlyFarmersApi.checkSession(session) }
-                    Handler(Looper.getMainLooper()).post {
-                        loading = false
-                        result.onSuccess {
-                            SessionStore.current = session
-                            continueToApp()
-                        }.onFailure { error ->
-                            errorMessage = error.message ?: "Backend unavailable. Start impact-lab with AUTH_DEV_BYPASS=1."
-                        }
-                    }
-                }.start()
             }
         }
     }
 
     fun signUpWithGoogle() {
         if (loading) return
-        loading = true
         errorMessage = null
-        val session = BackendSession(
-            userId = "android:google:$role",
-            role = if (isFarmer) "farmer" else "consumer",
+        startSession(
+            BackendSession(
+                userId = "android:google:$role",
+                role = if (isFarmer) "farmer" else "consumer",
+            ),
         )
-        Thread {
-            val result = runCatching { OnlyFarmersApi.checkSession(session) }
-            Handler(Looper.getMainLooper()).post {
-                loading = false
-                result.onSuccess {
-                    SessionStore.current = session
-                    continueToApp()
-                }.onFailure { error ->
-                    errorMessage = error.message ?: "Backend unavailable. Start impact-lab with AUTH_DEV_BYPASS=1."
-                }
-            }
-        }.start()
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(

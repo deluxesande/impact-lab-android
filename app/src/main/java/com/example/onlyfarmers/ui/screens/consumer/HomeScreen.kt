@@ -90,7 +90,7 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
     var backendProduce by remember { mutableStateOf<List<Produce>?>(null) }
     var backendError by remember { mutableStateOf<String?>(null) }
     val categories = listOf("All", "Vegetables", "Fruit", "Grains")
-    val visibleProduce = backendProduce?.takeIf { it.isNotEmpty() } ?: sampleProduce
+    val visibleProduce = backendProduce ?: if (backendError != null) sampleProduce else emptyList()
 
     LaunchedEffect(Unit) {
         Thread {
@@ -306,7 +306,11 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = if (backendProduce != null) "BACKEND LIVE" else backendError?.let { "SAMPLE DATA" } ?: "LOADING BACKEND",
+                text = when {
+                    backendProduce != null -> "BACKEND LIVE"
+                    backendError != null -> "BACKEND UNAVAILABLE · MOCK DATA"
+                    else -> "LOADING BACKEND"
+                },
                 modifier = Modifier.padding(horizontal = 18.dp),
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
                 color = if (backendProduce != null) BuyerGreen else TextMuted,
@@ -315,24 +319,43 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
             Spacer(Modifier.height(8.dp))
 
             // 2-col produce grid (no LazyGrid — outer column is already scrollable)
-            visibleProduce.chunked(2).forEach { row ->
-                Row(
+            if (visibleProduce.isEmpty()) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(horizontal = 18.dp, vertical = 34.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    row.forEach { item ->
-                        ProduceCard(
-                            item = item,
-                            lang = lang,
-                            onClick = { navController.navigate(Screen.ProductDetail.createRoute(item.name)) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                    Text(
+                        text = if (backendProduce != null) {
+                            if (lang == "EN") "No produce listed yet." else "Hakuna mazao bado."
+                        } else {
+                            if (lang == "EN") "Loading produce…" else "Inapakia mazao…"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextMuted,
+                    )
                 }
-                Spacer(Modifier.height(12.dp))
+            } else {
+                visibleProduce.chunked(2).forEach { row ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        row.forEach { item ->
+                            ProduceCard(
+                                item = item,
+                                lang = lang,
+                                onClick = { navController.navigate(Screen.ProductDetail.createRoute(item.name)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
             }
         }
 

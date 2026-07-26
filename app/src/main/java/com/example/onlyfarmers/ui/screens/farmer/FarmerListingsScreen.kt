@@ -91,7 +91,7 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
     var selectedFilter by remember { mutableStateOf("All") }
     var backendListings by remember { mutableStateOf<List<Listing>?>(null) }
     var backendError by remember { mutableStateOf<String?>(null) }
-    val visibleListings = backendListings?.takeIf { it.isNotEmpty() } ?: allListings
+    val visibleListings = backendListings ?: if (backendError != null) allListings else emptyList()
 
     LaunchedEffect(Unit) {
         Thread {
@@ -206,7 +206,11 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
             Spacer(Modifier.height(14.dp))
 
             Text(
-                text = if (backendListings != null) "BACKEND LIVE" else backendError?.let { "SAMPLE DATA" } ?: "LOADING BACKEND",
+                text = when {
+                    backendListings != null -> "BACKEND LIVE"
+                    backendError != null -> "BACKEND UNAVAILABLE · MOCK DATA"
+                    else -> "LOADING BACKEND"
+                },
                 modifier = Modifier.padding(horizontal = 20.dp),
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
                 color = if (backendListings != null) FarmLime else TextOnDarkMuted,

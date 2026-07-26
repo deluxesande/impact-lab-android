@@ -35,7 +35,7 @@ android {
         compose = true
         buildConfig = true
     }
-    val apiBaseUrl = providers.gradleProperty("onlyfarmers.apiBaseUrl").orElse("http://192.168.3.94:3000")
+    val apiBaseUrl = providers.gradleProperty("onlyfarmers.apiBaseUrl").orElse("https://farm.server.trysalesense.online")
     defaultConfig {
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.get()}\"")
     }
