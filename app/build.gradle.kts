@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun localOrGradleProperty(name: String, defaultValue: String = ""): String =
+    providers.gradleProperty(name).orNull ?: localProperties.getProperty(name) ?: defaultValue
 
 android {
     namespace = "com.example.onlyfarmers"
@@ -28,16 +38,18 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
         buildConfig = true
     }
-    val apiBaseUrl = providers.gradleProperty("onlyfarmers.apiBaseUrl").orElse("https://farm.server.trysalesense.online")
+    val apiBaseUrl = localOrGradleProperty("onlyfarmers.apiBaseUrl", "https://farm.server.trysalesense.online")
+    val clerkPublishableKey = localOrGradleProperty("onlyfarmers.clerkPublishableKey")
     defaultConfig {
-        buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.get()}\"")
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        buildConfigField("String", "CLERK_PUBLISHABLE_KEY", "\"$clerkPublishableKey\"")
     }
 }
 
@@ -51,6 +63,7 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
+    implementation(libs.clerk.android.ui)
 
     debugImplementation(libs.compose.ui.tooling)
 

@@ -1,5 +1,7 @@
 package com.example.onlyfarmers.ui.screens.consumer
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,15 +67,14 @@ private data class BasketItem(
     val tint: Color,
 )
 
-private val aiBasketItems = listOf(
-    BasketItem("Sukuma wiki · 3 bunches", "Sukuma wiki · 3 bunches", "Joseph", "Kiambu", 75, 135, Color(0xFFE4E8DD)),
-    BasketItem("Tomatoes · 2 kg", "Nyanya · 2 kg", "Wanjiku", "Limuru", 90, 180, Color(0xFFE8E6DF)),
-    BasketItem("Unga wa mahindi · 2 kg", "Unga wa mahindi · 2 kg", "Mary", "Nyandarua", 220, 290, Color(0xFFEAE6D8)),
-)
+private val aiBasketItems = emptyList<BasketItem>()
 
 // S4 — AI Basket / Chat + voice
 @Composable
 fun AiChatScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
+    val basketItems = aiBasketItems
+    val total = 0
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -106,7 +112,7 @@ fun AiChatScreen(navController: NavController, lang: String, onLangChange: (Stri
                     color = BoardInk,
                 )
                 Text(
-                    text = if (lang == "EN") "prices from 41 live listings" else "bei kutoka orodha 41",
+                    text = "0 MATCHED LISTINGS",
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = TextMuted,
                 )
@@ -130,7 +136,7 @@ fun AiChatScreen(navController: NavController, lang: String, onLangChange: (Stri
                         .padding(horizontal = 16.dp, vertical = 13.dp),
                 ) {
                     Text(
-                        text = "Nataka sukuma na nyanya kwa watu wanne, bajeti 500 bob",
+                        text = if (lang == "EN") "Describe what you need" else "Eleza unachohitaji",
                         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.45.em),
                         color = Cream,
                     )
@@ -177,17 +183,14 @@ fun AiChatScreen(navController: NavController, lang: String, onLangChange: (Stri
                     .padding(15.dp),
             ) {
                 Text(
-                    text = if (lang == "EN")
-                        "Basket for 4 people — KES 385, within budget:"
-                    else
-                        "Kikapu kwa watu 4 — KES 385, ndani ya bajeti:",
+                        text = if (lang == "EN") "Basket total · KES $total" else "Jumla ya kikapu · KES $total",
                     style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.5.em),
                     color = BoardInk,
                 )
 
                 Spacer(Modifier.height(14.dp))
 
-                aiBasketItems.forEach { item ->
+                basketItems.forEach { item ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(11.dp),
@@ -251,7 +254,7 @@ fun AiChatScreen(navController: NavController, lang: String, onLangChange: (Stri
                             color = TextMuted,
                         )
                         Text(
-                            text = "KES 220",
+                            text = "KES 0",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.ExtraBold,
                             ),

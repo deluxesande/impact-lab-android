@@ -1,5 +1,7 @@
 package com.example.onlyfarmers.ui.navigation
 
+import android.net.Uri
+
 sealed class Screen(val route: String) {
     // Shared
     object Splash : Screen("splash")
@@ -11,6 +13,9 @@ sealed class Screen(val route: String) {
     object SignUp : Screen("signup/{role}") {
         fun createRoute(role: String) = "signup/$role"
     }
+    object ClerkAuth : Screen("clerk_auth/{role}") {
+        fun createRoute(role: String) = "clerk_auth/$role"
+    }
 
     // Consumer
     object ConsumerHome : Screen("consumer/home")
@@ -21,7 +26,7 @@ sealed class Screen(val route: String) {
     object ConsumerOrders : Screen("consumer/orders")
     object Account : Screen("consumer/account")
     object ProductDetail : Screen("consumer/product/{name}") {
-        fun createRoute(name: String) = "consumer/product/$name"
+        fun createRoute(name: String) = "consumer/product/${Uri.encode(name)}"
     }
     object Checkout : Screen("consumer/checkout")
     object OrderDetail : Screen("consumer/order/{ref}") {

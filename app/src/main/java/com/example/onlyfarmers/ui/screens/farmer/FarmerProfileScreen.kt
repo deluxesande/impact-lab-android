@@ -64,10 +64,7 @@ private data class ActiveListing(
     val unit: String,
 )
 
-private val activeListings = listOf(
-    ActiveListing("🍅", "Tomatoes", "Nyanya", 45, 120, "kg"),
-    ActiveListing("🥬", "Kale", "Sukuma wiki", 25, 80, "bunches"),
-)
+private val activeListings = emptyList<ActiveListing>()
 
 // S15 — Farmer Profile · stats + settings
 @Composable
@@ -123,7 +120,7 @@ fun FarmerProfileScreen(navController: NavController, lang: String, onLangChange
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Joseph Mwangi",
+                    text = "",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                     color = Cream,
                 )
@@ -133,7 +130,7 @@ fun FarmerProfileScreen(navController: NavController, lang: String, onLangChange
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Kiambu · mkulima 3 seasons",
+                        text = "",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextOnDarkMuted,
                     )
@@ -145,7 +142,7 @@ fun FarmerProfileScreen(navController: NavController, lang: String, onLangChange
                 ) {
                     Icon(Icons.Rounded.Star, null, tint = FarmLime, modifier = Modifier.size(14.dp))
                     Text(
-                        text = "4.9",
+                        text = "0",
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
@@ -153,7 +150,7 @@ fun FarmerProfileScreen(navController: NavController, lang: String, onLangChange
                         color = Cream,
                     )
                     Text(
-                        text = "· 312 orders fulfilled",
+                        text = "· 0 orders fulfilled",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextOnDarkMuted,
                     )
@@ -173,12 +170,12 @@ fun FarmerProfileScreen(navController: NavController, lang: String, onLangChange
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 FarmerStat(
-                    value = "KES 18.4k",
+                    value = "KES 0",
                     label = if (lang == "EN") "this month" else "mwezi huu",
                 )
                 Box(modifier = Modifier.width(1.dp).height(40.dp).background(Cream.copy(alpha = 0.15f)))
                 FarmerStat(
-                    value = "2,840",
+                    value = "0",
                     label = if (lang == "EN") "kg sold" else "kg iliyouzwa",
                 )
                 Box(modifier = Modifier.width(1.dp).height(40.dp).background(Cream.copy(alpha = 0.15f)))

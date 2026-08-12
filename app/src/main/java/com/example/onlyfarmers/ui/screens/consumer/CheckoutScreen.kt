@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.data.CartLine
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.BuyerGreen
@@ -62,8 +63,14 @@ private val paymentOptions = listOf("M-Pesa", "Card", "Cash on delivery")
 // S16 — Checkout · address + slot + payment
 @Composable
 fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
-    var selectedSlot by remember { mutableIntStateOf(1) }
+    var selectedSlot by remember { mutableIntStateOf(0) }
     var selectedPayment by remember { mutableIntStateOf(0) }
+    val items = emptyList<CartLine>()
+    val subtotal = items.sumOf { it.unitPrice * it.quantityKg }
+    val mallTotal = items.sumOf { it.mallUnitPrice * it.quantityKg }
+    val saved = (mallTotal - subtotal).coerceAtLeast(0)
+    val delivery = 0
+    val total = subtotal + delivery
 
     Box(modifier = Modifier.fillMaxSize().background(ConsumerBg)) {
         Column(
@@ -112,13 +119,13 @@ fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (St
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Kilimani, Nairobi",
+                                text = if (lang == "EN") "Select delivery address" else "Chagua anwani",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = BoardInk,
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                text = "Apt 4B, Argwings Kodhek Rd",
+                                text = "",
                                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                                 color = TextMuted,
                             )
@@ -151,7 +158,7 @@ fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (St
                     title = if (lang == "EN") "Delivery time" else "Wakati wa uwasilishaji",
                 ) {
                     Text(
-                        text = if (lang == "EN") "Tomorrow, Sat 26 Jul" else "Kesho, Juma 26 Jul",
+                        text = if (lang == "EN") "Delivery day" else "Siku ya uwasilishaji",
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
@@ -237,13 +244,13 @@ fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (St
                     title = if (lang == "EN") "Order summary" else "Muhtasari wa oda",
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SummaryRow(if (lang == "EN") "Subtotal" else "Jumla ndogo", "KES 465")
-                        SummaryRow(if (lang == "EN") "Delivery" else "Uwasilishaji", "KES 50")
-                        SummaryRow(if (lang == "EN") "Saved vs. mall" else "Iliyookoa", "−KES 180", valueColor = BuyerGreen)
+                        SummaryRow(if (lang == "EN") "Subtotal" else "Jumla ndogo", "KES $subtotal")
+                        SummaryRow(if (lang == "EN") "Delivery" else "Uwasilishaji", "KES $delivery")
+                        SummaryRow(if (lang == "EN") "Saved vs. mall" else "Iliyookoa", "−KES $saved", valueColor = BuyerGreen)
                         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE8E5DC)))
                         SummaryRow(
                             label = if (lang == "EN") "Total" else "Jumla",
-                            value = "KES 515",
+                            value = "KES $total",
                             labelStyle = FontWeight.Bold,
                             valueStyle = FontWeight.ExtraBold,
                         )
@@ -263,8 +270,7 @@ fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (St
         ) {
             if (selectedPayment == 0) {
                 Text(
-                    text = if (lang == "EN") "You'll get an M-Pesa prompt on +254 7XX XXX XXX"
-                           else "Utapata ombi la M-Pesa kwa +254 7XX XXX XXX",
+                    text = if (lang == "EN") "You'll get an M-Pesa prompt" else "Utapata ombi la M-Pesa",
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = TextMuted,
                     modifier = Modifier.padding(bottom = 8.dp),
@@ -275,8 +281,9 @@ fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (St
                     .fillMaxWidth()
                     .height(58.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(BoardInk)
+                    .background(if (items.isEmpty()) TextMuted else BoardInk)
                     .clickable {
+                        if (items.isEmpty()) return@clickable
                         navController.navigate(Screen.Tracking.route) {
                             popUpTo(Screen.Cart.route) { inclusive = true }
                         }
@@ -284,7 +291,10 @@ fun CheckoutScreen(navController: NavController, lang: String, onLangChange: (St
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (lang == "EN") "Place order · KES 515" else "Weka oda · KES 515",
+                    text = when {
+                        items.isEmpty() -> if (lang == "EN") "Basket is empty" else "Kikapu kipo tupu"
+                        else -> if (lang == "EN") "Place order · KES $total" else "Weka oda · KES $total"
+                    },
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                     color = Color.White,
                 )

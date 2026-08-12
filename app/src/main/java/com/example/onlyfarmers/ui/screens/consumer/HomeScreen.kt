@@ -48,8 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.onlyfarmers.data.ApiListing
-import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.ui.components.ConsumerBottomNav
 import com.example.onlyfarmers.ui.components.ConsumerTab
 import com.example.onlyfarmers.ui.components.LangPill
@@ -76,31 +74,14 @@ private data class Produce(
     val tint: Color,
 )
 
-private val sampleProduce = listOf(
-    Produce("Tomatoes", "Nyanya", 45, "/kg", 90, "Wanjiku", "Limuru", 50, Color(0xFFE8E6DF)),
-    Produce("Sukuma wiki", "Sukuma wiki", 25, "/bunch", 45, "Joseph", "Kiambu", 44, Color(0xFFE4E8DD)),
-    Produce("Potatoes", "Viazi", 70, "/kg", 110, "Mary", "Nyandarua", null, Color(0xFFEAE6D8)),
-    Produce("Red onions", "Vitunguu", 85, "/kg", 140, "Halima", "Naivasha", null, Color(0xFFE6E4DD)),
-)
+private val produceList = emptyList<Produce>()
 
 // S3 — Consumer Home / Browse
 @Composable
 fun HomeScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var selectedCategory by remember { mutableStateOf("All") }
-    var backendProduce by remember { mutableStateOf<List<Produce>?>(null) }
-    var backendError by remember { mutableStateOf<String?>(null) }
     val categories = listOf("All", "Vegetables", "Fruit", "Grains")
-    val visibleProduce = backendProduce ?: if (backendError != null) sampleProduce else emptyList()
-
-    LaunchedEffect(Unit) {
-        Thread {
-            val result = runCatching { OnlyFarmersApi.consumerListings().mapIndexed { index, listing -> listing.toProduce(index) } }
-            Handler(Looper.getMainLooper()).post {
-                result.onSuccess { backendProduce = it }
-                    .onFailure { backendError = it.message }
-            }
-        }.start()
-    }
+    val visibleProduce = produceList
 
     Box(modifier = Modifier.fillMaxSize().background(ConsumerBg)) {
         Column(
@@ -133,7 +114,7 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
                         modifier = Modifier.clickable { navController.navigate(Screen.LocationPicker.route) },
                     ) {
                         Text(
-                            text = "Kilimani, Nairobi",
+                            text = if (lang == "EN") "Select delivery address" else "Chagua anwani",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = BoardInk,
                         )
@@ -306,14 +287,10 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = when {
-                    backendProduce != null -> "BACKEND LIVE"
-                    backendError != null -> "BACKEND UNAVAILABLE · MOCK DATA"
-                    else -> "LOADING BACKEND"
-                },
+                text = "0 LISTINGS",
                 modifier = Modifier.padding(horizontal = 18.dp),
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
-                color = if (backendProduce != null) BuyerGreen else TextMuted,
+                color = TextMuted,
             )
 
             Spacer(Modifier.height(8.dp))
@@ -327,11 +304,7 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = if (backendProduce != null) {
-                            if (lang == "EN") "No produce listed yet." else "Hakuna mazao bado."
-                        } else {
-                            if (lang == "EN") "Loading produce…" else "Inapakia mazao…"
-                        },
+                        text = if (lang == "EN") "No produce listed yet." else "Hakuna mazao bado.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextMuted,
                     )
@@ -366,22 +339,6 @@ fun HomeScreen(navController: NavController, lang: String, onLangChange: (String
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
-}
-
-private fun ApiListing.toProduce(index: Int): Produce {
-    val palette = listOf(Color(0xFFE8E6DF), Color(0xFFE4E8DD), Color(0xFFEAE6D8), Color(0xFFE6E4DD))
-    val price = pricePerKg.toInt().coerceAtLeast(0)
-    return Produce(
-        name = produceType.ifBlank { "Produce" },
-        nameKi = produceType.ifBlank { "Mazao" },
-        price = price,
-        unit = "/kg",
-        mallPrice = (price * 2).coerceAtLeast(price),
-        farmer = "Backend farmer",
-        region = "Impact Lab API",
-        savingsPct = if (price > 0) 50 else null,
-        tint = palette[index % palette.size],
-    )
 }
 
 @Composable

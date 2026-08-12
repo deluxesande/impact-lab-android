@@ -23,7 +23,32 @@ data class ApiListing(
 
 data class FarmerDashboardPayload(
     val listings: List<ApiListing>,
-    val incomingOrdersCount: Int,
+    val incomingOrders: List<ApiOrder>,
+)
+
+data class ApiOrder(
+    val id: String,
+    val consumerId: String,
+    val listingId: String,
+    val quantityKg: Double,
+    val totalPrice: Double,
+    val currency: String,
+    val status: String,
+    val createdAt: String,
+)
+
+data class ApiCartItem(
+    val listingId: String,
+    val produceType: String,
+    val quantityKg: Double,
+    val pricePerKg: Double,
+    val lineTotal: Double,
+)
+
+data class ApiCart(
+    val items: List<ApiCartItem>,
+    val total: Double,
+    val currency: String,
 )
 
 object OnlyFarmersApi {
@@ -45,8 +70,8 @@ object OnlyFarmersApi {
     fun farmerDashboard(session: BackendSession = requireSession()): FarmerDashboardPayload {
         val json = JSONObject(request("GET", "/api/farmer/listings", session))
         val listings = parseListings(json.optJSONArray("listings") ?: JSONArray())
-        val ordersCount = json.optJSONArray("incomingOrders")?.length() ?: 0
-        return FarmerDashboardPayload(listings = listings, incomingOrdersCount = ordersCount)
+        val orders = parseOrders(json.optJSONArray("incomingOrders") ?: JSONArray())
+        return FarmerDashboardPayload(listings = listings, incomingOrders = orders)
     }
 
     fun createListing(
@@ -67,6 +92,39 @@ object OnlyFarmersApi {
         val body = JSONObject().put("produceType", produceType).toString()
         val json = JSONObject(request("POST", "/api/ai/price", session, body))
         return json.optDouble("pricePerKg", 0.0).roundToInt()
+    }
+
+    fun aiCart(text: String, session: BackendSession = requireSession()): ApiCart {
+        val body = JSONObject().put("text", text).toString()
+        val json = JSONObject(request("POST", "/api/ai/cart", session, body))
+        val items = buildList {
+            val array = json.optJSONArray("items") ?: JSONArray()
+            for (index in 0 until array.length()) {
+                val item = array.getJSONObject(index)
+                add(
+                    ApiCartItem(
+                        listingId = item.optString("listingId"),
+                        produceType = item.optString("produceType", "Produce"),
+                        quantityKg = item.optDouble("quantityKg", 0.0),
+                        pricePerKg = item.optDouble("pricePerKg", 0.0),
+                        lineTotal = item.optDouble("lineTotal", 0.0),
+                    ),
+                )
+            }
+        }
+        return ApiCart(
+            items = items,
+            total = json.optDouble("total", 0.0),
+            currency = json.optString("currency", "KES"),
+        )
+    }
+
+    fun createOrder(listingId: String, quantityKg: Double, session: BackendSession = requireSession()): ApiOrder {
+        val body = JSONObject()
+            .put("listingId", listingId)
+            .put("quantityKg", quantityKg)
+            .toString()
+        return parseOrder(JSONObject(request("POST", "/api/consumer/order", session, body)))
     }
 
     private fun request(method: String, path: String, session: BackendSession, body: String? = null): String {
@@ -107,6 +165,23 @@ object OnlyFarmersApi {
         pricePerKg = json.optDouble("pricePerKg", 0.0),
         currency = json.optString("currency", "KES"),
         active = json.optBoolean("active", true),
+        createdAt = json.optString("createdAt"),
+    )
+
+    private fun parseOrders(array: JSONArray): List<ApiOrder> = buildList {
+        for (index in 0 until array.length()) {
+            add(parseOrder(array.getJSONObject(index)))
+        }
+    }
+
+    private fun parseOrder(json: JSONObject): ApiOrder = ApiOrder(
+        id = json.optString("id"),
+        consumerId = json.optString("consumerId"),
+        listingId = json.optString("listingId"),
+        quantityKg = json.optDouble("quantityKg", 0.0),
+        totalPrice = json.optDouble("totalPrice", 0.0),
+        currency = json.optString("currency", "KES"),
+        status = json.optString("status", "placed"),
         createdAt = json.optString("createdAt"),
     )
 

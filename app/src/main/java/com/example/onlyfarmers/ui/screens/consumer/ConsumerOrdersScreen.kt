@@ -61,18 +61,12 @@ private data class ConsumerOrder(
     val farmer: String,
 )
 
-private val pastOrders = listOf(
-    ConsumerOrder("#3892", "Today, 11:30", "Tomatoes · Kale · Avocado", "Nyanya · Sukuma · Parachichi", 465, 180, OrderStatus.InTransit, "Joseph M."),
-    ConsumerOrder("#3841", "Yesterday", "Carrots · Spinach", "Karoti · Mchicha", 230, 90, OrderStatus.Delivered, "Grace N."),
-    ConsumerOrder("#3790", "23 Jul", "Bananas · Tomatoes · Avocado", "Ndizi · Nyanya · Parachichi", 610, 240, OrderStatus.Delivered, "Peter K."),
-    ConsumerOrder("#3721", "20 Jul", "Kale · Spinach", "Sukuma · Mchicha", 140, 55, OrderStatus.Delivered, "Amina W."),
-)
-
 // S12 — Consumer Orders · history + live status
 @Composable
 fun ConsumerOrdersScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
-    val totalSavings = pastOrders.sumOf { it.savings }
-    val totalOrders = pastOrders.size
+    val orders = emptyList<ConsumerOrder>()
+    val totalSavings = orders.sumOf { it.savings }
+    val totalOrders = orders.size
 
     Box(modifier = Modifier.fillMaxSize().background(ConsumerBg)) {
         Column(
@@ -164,8 +158,8 @@ fun ConsumerOrdersScreen(navController: NavController, lang: String, onLangChang
 
             Spacer(Modifier.height(22.dp))
 
-            Text(
-                text = if (lang == "EN") "RECENT ORDERS" else "ODA ZA HIVI KARIBUNI",
+                Text(
+                    text = if (lang == "EN") "DEMO ORDER CACHE" else "ODA ZA DEMO",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.SemiBold,
@@ -182,14 +176,14 @@ fun ConsumerOrdersScreen(navController: NavController, lang: String, onLangChang
                 modifier = Modifier.padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                pastOrders.forEach { order ->
+                orders.forEach { order ->
                     OrderCard(
                         order = order,
                         lang = lang,
                         onClick = { navController.navigate(Screen.OrderDetail.createRoute(order.ref)) },
                     )
                 }
-                if (pastOrders.isEmpty()) {
+                if (orders.isEmpty()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

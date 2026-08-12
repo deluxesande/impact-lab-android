@@ -1,5 +1,7 @@
 package com.example.onlyfarmers.ui.screens.consumer
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,29 +71,17 @@ private data class SearchResult(
     val emoji: String,
 )
 
-private val allResults = listOf(
-    SearchResult("Tomatoes", "Nyanya", 45, 80, "Joseph M.", "Kiambu", "🍅"),
-    SearchResult("Kale", "Sukuma wiki", 18, 35, "Amina W.", "Nakuru", "🥬"),
-    SearchResult("Avocado", "Parachichi", 25, 60, "Peter K.", "Murang'a", "🥑"),
-    SearchResult("Carrots", "Karoti", 30, 55, "Grace N.", "Nyandarua", "🥕"),
-    SearchResult("Bananas", "Ndizi", 20, 40, "Moses A.", "Kisii", "🍌"),
-    SearchResult("Spinach", "Mchicha", 15, 28, "Sarah J.", "Kiambu", "🌿"),
-)
+private val allResults = emptyList<SearchResult>()
 
 // S11 — Search · browse by category + keyword
 @Composable
 fun SearchScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
-
     val results = allResults.filter { r ->
         val matchesQuery = query.isEmpty() ||
             r.name.contains(query, ignoreCase = true) ||
             r.nameSw.contains(query, ignoreCase = true)
-        val matchesCat = selectedCategory == "All" ||
-            (selectedCategory == "Vegetables" && r.emoji in listOf("🍅", "🥬", "🥕", "🌿")) ||
-            (selectedCategory == "Fruit" && r.emoji in listOf("🥑", "🍌")) ||
-            true.also { } // other cats show all for now
         matchesQuery
     }
 
@@ -179,6 +170,15 @@ fun SearchScreen(navController: NavController, lang: String, onLangChange: (Stri
 
             Spacer(Modifier.height(20.dp))
 
+            Text(
+                text = "0 LISTINGS",
+                modifier = Modifier.padding(horizontal = 20.dp),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+                color = TextMuted,
+            )
+
+            Spacer(Modifier.height(12.dp))
+
             if (query.isEmpty()) {
                 // Trending section when no query
                 Row(
@@ -248,6 +248,17 @@ fun SearchScreen(navController: NavController, lang: String, onLangChange: (Stri
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
+}
+
+private fun emojiForProduce(name: String): String = when {
+    name.contains("tomato", true) -> "🍅"
+    name.contains("onion", true) -> "🧅"
+    name.contains("cabbage", true) -> "🥬"
+    name.contains("potato", true) -> "🥔"
+    name.contains("carrot", true) -> "🥕"
+    name.contains("banana", true) -> "🍌"
+    name.contains("avocado", true) -> "🥑"
+    else -> "🌿"
 }
 
 @Composable

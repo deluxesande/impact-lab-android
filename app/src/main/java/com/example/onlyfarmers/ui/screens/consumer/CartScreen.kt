@@ -31,11 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.onlyfarmers.data.CartLine
 import com.example.onlyfarmers.ui.navigation.Screen
 import com.example.onlyfarmers.ui.theme.BoardInk
 import com.example.onlyfarmers.ui.theme.BuyerGreen
@@ -61,24 +58,16 @@ import com.example.onlyfarmers.ui.theme.SavingsOrange
 import com.example.onlyfarmers.ui.theme.TextMuted
 import com.example.onlyfarmers.ui.theme.TextSubtle
 
-private data class CartItem(
-    val name: String,
-    val nameKi: String,
-    val price: Int,
-    val mallPrice: Int,
-    val unit: String,
-    val tint: Color,
-)
-
-private val initialCartItems = listOf(
-    CartItem("Tomatoes", "Nyanya", 90, 180, "kg", Color(0xFFE8E6DF)),
-    CartItem("Sukuma wiki", "Sukuma wiki", 75, 135, "bunches", Color(0xFFE4E8DD)),
-)
-
 // S5 — Basket · savings + swap
 @Composable
 fun CartScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
-    var items by remember { mutableStateOf(initialCartItems) }
+    val items = emptyList<CartLine>()
+    val subtotal = items.sumOf { it.unitPrice * it.quantityKg }
+    val mallTotal = items.sumOf { it.mallUnitPrice * it.quantityKg }
+    val saved = (mallTotal - subtotal).coerceAtLeast(0)
+    val delivery = if (items.isEmpty()) 0 else 80
+    val total = subtotal + delivery
+    val savingsPercent = if (mallTotal > 0) (saved * 100 / mallTotal) else 0
 
     Column(
         modifier = Modifier
@@ -150,7 +139,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                     )
                     Spacer(Modifier.height(5.dp))
                     Text(
-                        text = "KES 640",
+                        text = "KES $saved",
                         style = MaterialTheme.typography.displaySmall.copy(
                             fontWeight = FontWeight.ExtraBold,
                             lineHeight = 1.1.em,
@@ -160,12 +149,12 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "38% less",
+                        text = "$savingsPercent% less",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = Cream.copy(alpha = 0.6f),
                     )
                     Text(
-                        text = "than Sarit",
+                        text = "than mall",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = Cream.copy(alpha = 0.6f),
                     )
@@ -176,7 +165,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
 
             // Cart items
             items.forEach { item ->
-                CartItemRow(item = item, lang = lang, onRemove = { items = items - item })
+                CartItemRow(item = item, lang = lang, onRemove = { })
                 Spacer(Modifier.height(11.dp))
             }
 
@@ -258,7 +247,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                         modifier = Modifier.size(13.dp),
                     )
                     Text(
-                        text = "AI SUGGESTED SWAP",
+                        text = "CART",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
@@ -271,9 +260,9 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = if (lang == "EN")
-                        "Unga wa mahindi is out at Mary's. Halima has it at KES 195 — 25 bob cheaper, arrives same day."
+                        "These items were added from live API listings. Prices and savings are calculated from the selected products."
                     else
-                        "Unga wa mahindi umeisha kwa Mary. Halima ana kwa KES 195 — 25 bob nafuu, inafika siku hiyo hiyo.",
+                        "Vitu hivi vimeongezwa kutoka API live. Bei na akiba zinahesabiwa kutoka bidhaa ulizochagua.",
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 1.5.em),
                     color = BoardInk,
                 )
@@ -288,7 +277,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = if (lang == "EN") "Swap it" else "Badilisha",
+                            text = if (lang == "EN") "Live API" else "API live",
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = Color.White,
                         )
@@ -315,11 +304,11 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
 
             // Order summary
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SummaryRow(label = if (lang == "EN") "Subtotal" else "Jumla ndogo", value = "KES 385")
-                SummaryRow(label = if (lang == "EN") "Delivery · batched" else "Utoaji · pamoja", value = "KES 80")
+                SummaryRow(label = if (lang == "EN") "Subtotal" else "Jumla ndogo", value = "KES $subtotal")
+                SummaryRow(label = if (lang == "EN") "Delivery · batched" else "Utoaji · pamoja", value = "KES $delivery")
                 SummaryRow(
                     label = if (lang == "EN") "Vendor payout" else "Malipo ya muuzaji",
-                    value = "KES 340 direct",
+                    value = "KES $subtotal direct",
                     valueColor = BuyerGreen,
                 )
             }
@@ -353,7 +342,7 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
                     color = Color.White,
                 )
                 Text(
-                    text = "KES 465",
+                    text = "KES $total",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
@@ -373,8 +362,8 @@ fun CartScreen(navController: NavController, lang: String, onLangChange: (String
 }
 
 @Composable
-private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {}) {
-    var qty by remember { mutableIntStateOf(2) }
+private fun CartItemRow(item: CartLine, lang: String, onRemove: () -> Unit = {}) {
+    val qty = item.quantityKg
 
     Row(
         modifier = Modifier
@@ -390,7 +379,7 @@ private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {})
             modifier = Modifier
                 .size(54.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(item.tint),
+                .background(tintForCartItem(item.name)),
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -401,7 +390,7 @@ private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {})
             Spacer(Modifier.height(3.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = "KES ${item.price}",
+                    text = "KES ${item.unitPrice * item.quantityKg}",
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
@@ -409,7 +398,7 @@ private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {})
                     color = BoardInk,
                 )
                 Text(
-                    text = "${item.mallPrice}",
+                    text = "${item.mallUnitPrice * item.quantityKg}",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                         textDecoration = TextDecoration.LineThrough,
@@ -431,7 +420,7 @@ private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {})
                     .size(26.dp)
                     .clip(CircleShape)
                     .background(if (qty == 1) Color(0xFFFCEFEB) else LightSurface)
-                    .clickable { if (qty > 1) qty-- else onRemove() },
+                    .clickable { },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -454,13 +443,21 @@ private fun CartItemRow(item: CartItem, lang: String, onRemove: () -> Unit = {})
                     .size(26.dp)
                     .clip(CircleShape)
                     .background(BoardInk)
-                    .clickable { qty++ },
+                    .clickable { },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = "Increase", tint = Cream, modifier = Modifier.size(16.dp))
             }
         }
     }
+}
+
+private fun tintForCartItem(name: String): Color = when {
+    name.contains("tomato", true) -> Color(0xFFE8E6DF)
+    name.contains("onion", true) -> Color(0xFFEDE0DA)
+    name.contains("cabbage", true) -> Color(0xFFE4E8DD)
+    name.contains("potato", true) -> Color(0xFFEAE6D8)
+    else -> Color(0xFFE6EEE1)
 }
 
 @Composable

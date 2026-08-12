@@ -64,14 +64,7 @@ private data class FarmerNotif(
     val unread: Boolean,
 )
 
-private val farmerNotifications = listOf(
-    FarmerNotif(FarmerNotifType.Order, "New order: 12 kg tomatoes", "Oda mpya: Nyanya 12 kg", "Amina W. from Kilimani placed an order. KES 540. Respond within 2 hrs.", "Amina W. kutoka Kilimani ameweka oda. KES 540. Jibu ndani ya masaa 2.", "Just now", true),
-    FarmerNotif(FarmerNotifType.Rate, "Rate up: Tomatoes +6%", "Bei imepanda: Nyanya +6%", "Nairobi demand is rising. Today's fixed rate is KES 45/kg — up from KES 42.", "Mahitaji ya Nairobi yanazidi. Bei ya leo ni KES 45/kg — kutoka KES 42.", "15 min ago", true),
-    FarmerNotif(FarmerNotifType.Payout, "M-Pesa received: KES 900", "M-Pesa imepokelewa: KES 900", "Payment for order #3841 (Njoki M. · 20 kg sukuma) has been sent to your M-Pesa.", "Malipo ya oda #3841 (Njoki M. · Sukuma 20 kg) yametumwa kwa M-Pesa yako.", "2 hrs ago", true),
-    FarmerNotif(FarmerNotifType.AI, "AI tip: Hold kale 2 days", "Ushauri wa AI: Simamisha sukuma siku 2", "Sukuma supply is high in Nairobi today. Holding 2 days could earn you KES 28/bunch vs today's KES 25.", "Usambazaji wa sukuma ni mwingi Nairobi leo. Kusubiri siku 2 kunaweza kukulipa KES 28/muundo badala ya KES 25 ya leo.", "4 hrs ago", false),
-    FarmerNotif(FarmerNotifType.Order, "Order confirmed: Brian K.", "Oda imethibitishwa: Brian K.", "Brian K. confirmed receipt of 8 kg sukuma. Rated your produce ⭐ 5.0.", "Brian K. amethibitisha kupokea sukuma 8 kg. Amekupa kiwango cha ⭐ 5.0.", "Yesterday", false),
-    FarmerNotif(FarmerNotifType.Rate, "Rate down: Avocado −12%", "Bei imeshuka: Parachichi −12%", "Oversupply from Murang'a this week. Consider switching to tomatoes.", "Usambazaji mwingi kutoka Murang'a wiki hii. Fikiria kubadilika kwa nyanya.", "2 days ago", false),
-)
+private val farmerNotifications = emptyList<FarmerNotif>()
 
 // S19 — Farmer Notifications
 @Composable

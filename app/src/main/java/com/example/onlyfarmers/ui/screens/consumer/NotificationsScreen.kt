@@ -60,14 +60,7 @@ private data class Notif(
     val unread: Boolean,
 )
 
-private val notifications = listOf(
-    Notif(NotifType.Delivery, "Rider on the way", "Boda anakuja", "Brian is 2.4 km from your door. ETA 24 min.", "Brian yuko km 2.4 kutoka nyumbani kwako. Atafika dakika 24.", "Just now", true),
-    Notif(NotifType.Order, "Order confirmed", "Oda imethibitishwa", "Joseph confirmed your order #3892. Tomatoes, Kale, Avocado.", "Joseph amethibitisha oda yako #3892. Nyanya, Sukuma, Parachichi.", "10 min ago", true),
-    Notif(NotifType.AI, "AI Basket ready", "Kikapu cha AI kiko tayari", "Based on your last 3 orders, we built a fresh basket — saves you KES 220.", "Kulingana na oda zako 3 za mwisho, tumejenga kikapu kipya — unaokolewa KES 220.", "1 hr ago", true),
-    Notif(NotifType.Deal, "New rate: Avocado", "Bei mpya: Parachichi", "Avocados from Murang'a just dropped to KES 20/piece — 67% below Naivas.", "Parachichi kutoka Murang'a zimeshuka hadi KES 20/kipande — 67% chini ya Naivas.", "3 hrs ago", false),
-    Notif(NotifType.Order, "Order delivered", "Oda imewasilishwa", "Your order #3841 was delivered. How was the quality?", "Oda yako #3841 imewasilishwa. Ubora ulikuwa vipi?", "Yesterday", false),
-    Notif(NotifType.AI, "Price alert: Tomatoes", "Tahadhari ya bei: Nyanya", "Tomato supply is high this week. Lock in today's rate before it changes.", "Usambazaji wa nyanya ni mwingi wiki hii. Funga bei ya leo kabla haijabadilika.", "2 days ago", false),
-)
+private val notifications = emptyList<Notif>()
 
 // S18 — Notifications
 @Composable

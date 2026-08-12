@@ -1,5 +1,7 @@
 package com.example.onlyfarmers.ui.screens.farmer
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,14 +61,15 @@ private data class CompletedOrder(
     val payout: Int,
 )
 
-private val completedOrders = listOf(
-    CompletedOrder("Brian K.", "8 kg sukuma", 200),
-    CompletedOrder("Njoki M.", "20 kg nyanya", 900),
-)
+private val completedOrders = emptyList<CompletedOrder>()
 
 // S9 — Orders · one decision at a time
 @Composable
 fun OrdersScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
+    var acceptedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val orders = emptyList<FarmerOrderUi>()
+    val current = orders.firstOrNull()
+
     Box(modifier = Modifier.fillMaxSize().background(BoardInk)) {
         Column(
             modifier = Modifier
@@ -88,7 +92,7 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                     color = Cream,
                 )
                 Text(
-                    text = if (lang == "EN") "1 of 2" else "1 ya 2",
+                    text = "${orders.size} live",
                     style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                     color = TextOnDarkMuted,
                 )
@@ -137,12 +141,12 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Amina W.",
+                                text = current?.buyer ?: if (lang == "EN") "No live orders" else "Hakuna oda live",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = BoardInk,
                             )
                             Text(
-                                text = "Kilimani · 6.2 km",
+                                text = current?.status ?: "0 orders",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                 color = Color(0xFF6D6A5E),
                             )
@@ -154,7 +158,7 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
                         ) {
                             Text(
-                                text = if (lang == "EN") "NEW" else "MPYA",
+                                text = if (current != null) "LIVE" else "EMPTY",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
@@ -180,13 +184,13 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "🍅",
+                                text = current?.emoji ?: "📭",
                                 fontSize = 28.sp,
                             )
                         }
                         Column {
                             Text(
-                                text = "12 kg",
+                                text = current?.quantity ?: "0 kg",
                                 style = MaterialTheme.typography.displaySmall.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     lineHeight = 1.em,
@@ -195,7 +199,7 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                             )
                             Spacer(Modifier.height(5.dp))
                             Text(
-                                text = if (lang == "EN") "Tomatoes · Grade A" else "Nyanya · Grade A",
+                                text = current?.item ?: if (lang == "EN") "No incoming orders" else "Hakuna oda zinazoingia",
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.SemiBold,
@@ -248,20 +252,20 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                             )
                             Spacer(Modifier.height(5.dp))
                             Text(
-                                text = "KES 540",
+                                text = current?.payout ?: "KES 0",
                                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
                                 color = BoardInk,
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = if (lang == "EN") "Boda 11:30" else "Boda 11:30",
+                                text = current?.createdAt ?: "Live API",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                 color = Color(0xFF6D6A5E),
                                 lineHeight = 1.5.em,
                             )
                             Text(
-                                text = if (lang == "EN") "pickup at farm" else "pickup shambani",
+                                text = current?.id ?: "incomingOrders",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                 color = Color(0xFF6D6A5E),
                             )
@@ -298,11 +302,24 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                                 .height(66.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(BoardInk)
-                                .clickable { navController.navigate(Screen.FarmerDashboard.route) },
+                                .clickable {
+                                    val order = current
+                                    if (order == null) {
+                                        navController.navigate(Screen.FarmerDashboard.route)
+                                    } else if (!order.status.contains("ACCEPTED", ignoreCase = true)) {
+                                        acceptedIds = acceptedIds + order.id
+                                    } else {
+                                        navController.navigate(Screen.FarmerDashboard.route)
+                                    }
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = if (lang == "EN") "ACCEPT · POKEA" else "POKEA · ACCEPT",
+                                text = if (current != null) {
+                                    if (current.status.contains("ACCEPTED", ignoreCase = true)) {
+                                        if (lang == "EN") "ACCEPTED ✓" else "IMEPOKELEWA ✓"
+                                    } else if (lang == "EN") "ACCEPT · POKEA" else "POKEA · ACCEPT"
+                                } else if (lang == "EN") "BACK TO DASHBOARD" else "RUDI DASHBOARD",
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                                 color = FarmLime,
                             )
@@ -341,7 +358,7 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
             // Completed this week
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Text(
-                    text = if (lang == "EN") "COMPLETED THIS WEEK" else "IMEKAMILIKA WIKI HII",
+                    text = if (lang == "EN") "LIVE INCOMING ORDERS" else "ODA LIVE ZINAZOINGIA",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
@@ -351,11 +368,11 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                     color = TextOnDarkMuted,
                 )
                 Spacer(Modifier.height(10.dp))
-                completedOrders.forEach { order ->
+                orders.forEach { order ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { navController.navigate(Screen.FarmerOrderDetail.createRoute(order.buyer)) }
+                            .clickable { navController.navigate(Screen.FarmerOrderDetail.createRoute(order.id)) }
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -388,6 +405,14 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
                             .background(Cream.copy(alpha = 0.10f)),
                     )
                 }
+                if (orders.isEmpty()) {
+                    Text(
+                        text = if (lang == "EN") "No incoming orders" else "Hakuna oda zinazoingia",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextOnDarkMuted,
+                        modifier = Modifier.padding(vertical = 12.dp),
+                    )
+                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -400,4 +425,28 @@ fun OrdersScreen(navController: NavController, lang: String, onLangChange: (Stri
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
+}
+
+private data class FarmerOrderUi(
+    val id: String,
+    val buyer: String,
+    val item: String,
+    val quantity: String,
+    val payout: String,
+    val status: String,
+    val createdAt: String,
+    val emoji: String,
+)
+
+private fun FarmerOrderUi.asAccepted(): FarmerOrderUi = copy(
+    item = item.replace("awaiting accept", "accepted", ignoreCase = true),
+    status = "ACCEPTED · ready for pickup",
+)
+
+private fun emojiForOrder(name: String): String = when {
+    name.contains("tomato", true) -> "🍅"
+    name.contains("onion", true) -> "🧅"
+    name.contains("cabbage", true) -> "🥬"
+    name.contains("potato", true) -> "🥔"
+    else -> "🌿"
 }

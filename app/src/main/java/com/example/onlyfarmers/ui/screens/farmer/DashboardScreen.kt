@@ -1,5 +1,7 @@
 package com.example.onlyfarmers.ui.screens.farmer
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +31,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,11 +57,16 @@ import com.example.onlyfarmers.ui.theme.FarmLime
 import com.example.onlyfarmers.ui.theme.SavingsOrange
 import com.example.onlyfarmers.ui.theme.TextOnDarkMuted
 
-private val sparkHeights = listOf(0.42f, 0.56f, 0.38f, 0.64f, 0.72f, 0.58f, 1.00f)
+private val sparkHeights = emptyList<Float>()
 
 // S7 — Farmer Dashboard · today's rate
 @Composable
 fun DashboardScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
+    val featuredName = ""
+    val featuredPrice = 0
+    val totalKg = 0
+    val ordersCount = 0
+
     Box(modifier = Modifier.fillMaxSize().background(BoardInk)) {
         Column(
             modifier = Modifier
@@ -80,12 +92,12 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (lang == "EN") "Hello, Joseph" else "Habari, Joseph",
+                        text = if (lang == "EN") "Hello, farmer" else "Habari, mkulima",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
                         color = Cream,
                     )
                     Text(
-                        text = "Kiambu · mkulima 3 seasons",
+                        text = "0 listings · 0 kg",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextOnDarkMuted,
                     )
@@ -120,7 +132,7 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (lang == "EN") "TODAY'S RATE · TOMATOES" else "BEI YA LEO · NYANYA",
+                        text = if (lang == "EN") "LIVE RATE · ${featuredName.uppercase()}" else "BEI LIVE · ${featuredName.uppercase()}",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
@@ -139,7 +151,7 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                     ) {
                         Icon(Icons.Rounded.TrendingUp, null, tint = BoardInk, modifier = Modifier.size(13.dp))
                         Text(
-                            text = "6%",
+                            text = "0",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
@@ -151,7 +163,7 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "45",
+                        text = "$featuredPrice",
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.03).em,
@@ -189,8 +201,8 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                 }
                 Spacer(Modifier.height(9.dp))
                 Text(
-                    text = if (lang == "EN") "Fixed rate — guaranteed, no bargaining"
-                           else "Bei ya kawaida — hakuna kubargain",
+                        text = if (lang == "EN") "Fixed rate — guaranteed, no bargaining"
+                           else "Bei ya moja kwa moja kutoka API",
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = BoardInk.copy(alpha = 0.70f),
                 )
@@ -264,7 +276,7 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                     )
                     Text(
                         text = if (lang == "EN") "\"What's the rate for tomatoes today?\""
-                               else "\"Nyanya yangu ni bei gani leo?\"",
+                               else "\"Bei ya leo ni gani?\"",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextOnDarkMuted,
                     )
@@ -289,8 +301,8 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                     modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(SavingsOrange),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = "2",
+                        Text(
+                            text = "$ordersCount",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                         color = Color.White,
                     )
@@ -299,12 +311,12 @@ fun DashboardScreen(navController: NavController, lang: String, onLangChange: (S
                     modifier = Modifier.weight(1f).padding(vertical = 18.dp),
                 ) {
                     Text(
-                        text = if (lang == "EN") "2 orders waiting" else "Oda mbili zinakusubiri",
+                        text = if (lang == "EN") "$ordersCount orders waiting" else "Oda $ordersCount zinakusubiri",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = BoardInk,
                     )
                     Text(
-                        text = "2 orders waiting · KES 1,080",
+                        text = "0 listings · 0 kg active",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = Color(0xFF6D6A5E),
                     )

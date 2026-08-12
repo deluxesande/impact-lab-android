@@ -1,5 +1,6 @@
 package com.example.onlyfarmers.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.onlyfarmers.ui.screens.AuthScreen
+import com.example.onlyfarmers.ui.screens.ClerkAuthScreen
 import com.example.onlyfarmers.ui.screens.HelpFAQScreen
 import com.example.onlyfarmers.ui.screens.LocationPickerScreen
 import com.example.onlyfarmers.ui.screens.OnboardingScreen
@@ -68,6 +70,13 @@ fun NavGraph(navController: NavHostController = rememberNavController()) {
             val role = backStackEntry.arguments?.getString("role") ?: "buyer"
             SignUpScreen(navController = navController, role = role, lang = lang, onLangChange = { lang = it })
         }
+        composable(
+            route = Screen.ClerkAuth.route,
+            arguments = listOf(navArgument("role") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val role = backStackEntry.arguments?.getString("role") ?: "buyer"
+            ClerkAuthScreen(navController = navController, role = role, lang = lang)
+        }
 
         // Consumer
         composable(Screen.ConsumerHome.route) { HomeScreen(navController, lang, { lang = it }) }
@@ -90,7 +99,7 @@ fun NavGraph(navController: NavHostController = rememberNavController()) {
             route = Screen.ProductDetail.route,
             arguments = listOf(navArgument("name") { type = NavType.StringType }),
         ) { backStackEntry ->
-            val name = backStackEntry.arguments?.getString("name") ?: ""
+            val name = Uri.decode(backStackEntry.arguments?.getString("name") ?: "")
             ProductDetailScreen(navController, name, lang, { lang = it })
         }
 

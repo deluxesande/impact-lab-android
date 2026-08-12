@@ -208,7 +208,7 @@ fun HelpFAQScreen(navController: NavController, lang: String) {
                     color = BoardInk,
                 )
                 Text(
-                    text = if (lang == "EN") "WhatsApp: +254 700 123 456" else "WhatsApp: +254 700 123 456",
+                    text = if (lang == "EN") "WhatsApp support" else "Msaada wa WhatsApp",
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = TextMuted,
                 )

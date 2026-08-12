@@ -55,18 +55,8 @@ import com.example.onlyfarmers.ui.theme.TextSubtle
 
 private data class OrderItem(val emoji: String, val name: String, val nameSw: String, val qty: String, val price: Int, val mallPrice: Int)
 
-private val orderItems = listOf(
-    OrderItem("🍅", "Tomatoes", "Nyanya", "2 kg", 90, 180),
-    OrderItem("🥬", "Kale", "Sukuma wiki", "3 bunches", 75, 135),
-    OrderItem("🥑", "Avocado", "Parachichi", "4 pcs", 100, 240),
-)
-
-private val timeline = listOf(
-    Triple("Order placed", "Oda imewekwa", true),
-    Triple("Farmer confirmed", "Mkulima amethibitisha", true),
-    Triple("Picked up by rider", "Imechukuliwa na boda", false),
-    Triple("Delivered", "Imewasilishwa", false),
-)
+private val orderItems = emptyList<OrderItem>()
+private val timeline = emptyList<Triple<String, String, Boolean>>()
 
 // S17 — Order Detail · items + timeline + rider
 @Composable
@@ -109,7 +99,7 @@ fun OrderDetailScreen(navController: NavController, orderRef: String, lang: Stri
                         color = BoardInk,
                     )
                     Text(
-                        text = if (lang == "EN") "Today, 11:30 · Joseph M." else "Leo, 11:30 · Joseph M.",
+                        text = "0",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextMuted,
                     )
@@ -300,7 +290,7 @@ fun OrderDetailScreen(navController: NavController, orderRef: String, lang: Stri
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Place, null, tint = TextMuted, modifier = Modifier.size(15.dp))
                         Text(
-                            text = "Kilimani, Nairobi · Apt 4B, Argwings Kodhek Rd",
+                            text = "",
                             style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                             color = TextSubtle,
                         )
@@ -322,12 +312,12 @@ fun OrderDetailScreen(navController: NavController, orderRef: String, lang: Stri
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Brian · Boda rider",
+                                text = "",
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                 color = BoardInk,
                             )
                             Text(
-                                text = if (lang == "EN") "ETA 24 min" else "Atafika dakika 24",
+                                text = if (lang == "EN") "ETA 0 min" else "Atafika dakika 0",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                 color = TextMuted,
                             )

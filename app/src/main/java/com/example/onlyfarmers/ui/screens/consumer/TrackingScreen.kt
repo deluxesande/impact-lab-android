@@ -53,12 +53,7 @@ private data class TrackStep(
     val done: Boolean,
 )
 
-private val trackSteps = listOf(
-    TrackStep("Order placed", "Agizo limewekwa", "09:38 · paid on delivery", "09:38 · lipa unapopokea", true),
-    TrackStep("Joseph is packing", "Joseph anafunga", "picked this morning", "imechaguliwa asubuhi", true),
-    TrackStep("Rider on the way", "Mpiga baiskeli anakuja", "batched with 2 nearby orders", "pamoja na maagizo 2 karibu", false),
-    TrackStep("Delivered", "Imefikishwa", "", "", false),
-)
+private val trackSteps = emptyList<TrackStep>()
 
 // S6 — Confirmed · order tracking
 @Composable
@@ -147,7 +142,7 @@ fun TrackingScreen(navController: NavController, lang: String, onLangChange: (St
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = if (lang == "EN") "24 min" else "dakika 24",
+                        text = if (lang == "EN") "0 min" else "dakika 0",
                         style = MaterialTheme.typography.displaySmall.copy(
                             fontWeight = FontWeight.ExtraBold,
                             lineHeight = 1.em,
@@ -157,13 +152,13 @@ fun TrackingScreen(navController: NavController, lang: String, onLangChange: (St
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "#KE-4821",
+                        text = "0",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextMuted,
                         lineHeight = 1.6.em,
                     )
                     Text(
-                        text = if (lang == "EN") "3 items · KES 465" else "vitu 3 · KES 465",
+                        text = if (lang == "EN") "0 items · KES 0" else "vitu 0 · KES 0",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextMuted,
                     )
@@ -258,7 +253,7 @@ fun TrackingScreen(navController: NavController, lang: String, onLangChange: (St
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Riverside Court, Apt 4B",
+                        text = "",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = BoardInk,
                     )
@@ -314,9 +309,9 @@ fun TrackingScreen(navController: NavController, lang: String, onLangChange: (St
                 }
                 Text(
                     text = if (lang == "EN")
-                        "Unga swapped to Halima's — KES 25 cheaper"
+                        ""
                     else
-                        "Unga umebadilishwa kwa Halima — KES 25 nafuu",
+                        "",
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 1.45.em),
                     color = BoardInk,
                 )
@@ -343,13 +338,13 @@ fun TrackingScreen(navController: NavController, lang: String, onLangChange: (St
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Peter · boda 4821",
+                        text = "",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = BoardInk,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "KDJ 812H · 4.9 ★",
+                        text = "0",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextMuted,
                     )

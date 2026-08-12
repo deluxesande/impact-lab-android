@@ -47,8 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.onlyfarmers.data.ApiListing
-import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.ui.components.FarmerBottomNav
 import com.example.onlyfarmers.ui.components.FarmerTab
 import com.example.onlyfarmers.ui.components.LangPill
@@ -74,14 +72,7 @@ private data class Listing(
     val earnings: Int,
 )
 
-private val allListings = listOf(
-    Listing("🍅", "Tomatoes", "Nyanya", 120, "kg", 45, ListingStatus.Live, "Today", 2, 540),
-    Listing("🥬", "Kale", "Sukuma wiki", 80, "bunches", 25, ListingStatus.Live, "Today", 1, 200),
-    Listing("🥔", "Potatoes", "Viazi", 200, "kg", 70, ListingStatus.Sold, "23 Jul", 3, 1400),
-    Listing("����", "Red Onions", "Vitunguu", 50, "kg", 85, ListingStatus.Sold, "20 Jul", 1, 850),
-    Listing("🥕", "Carrots", "Karoti", 60, "kg", 30, ListingStatus.Expired, "15 Jul", 0, 0),
-    Listing("🌿", "Spinach", "Mchicha", 40, "bunches", 15, ListingStatus.Sold, "18 Jul", 2, 600),
-)
+private val allListings = emptyList<Listing>()
 
 private val filterTabs = listOf("All", "Live", "Sold", "Expired")
 
@@ -89,19 +80,7 @@ private val filterTabs = listOf("All", "Live", "Sold", "Expired")
 @Composable
 fun FarmerListingsScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var selectedFilter by remember { mutableStateOf("All") }
-    var backendListings by remember { mutableStateOf<List<Listing>?>(null) }
-    var backendError by remember { mutableStateOf<String?>(null) }
-    val visibleListings = backendListings ?: if (backendError != null) allListings else emptyList()
-
-    LaunchedEffect(Unit) {
-        Thread {
-            val result = runCatching { OnlyFarmersApi.farmerDashboard().listings.mapIndexed { index, listing -> listing.toFarmerListing(index) } }
-            Handler(Looper.getMainLooper()).post {
-                result.onSuccess { backendListings = it }
-                    .onFailure { backendError = it.message }
-            }
-        }.start()
-    }
+    val visibleListings = allListings
 
     val filtered = when (selectedFilter) {
         "Live" -> visibleListings.filter { it.status == ListingStatus.Live }
@@ -206,14 +185,10 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
             Spacer(Modifier.height(14.dp))
 
             Text(
-                text = when {
-                    backendListings != null -> "BACKEND LIVE"
-                    backendError != null -> "BACKEND UNAVAILABLE · MOCK DATA"
-                    else -> "LOADING BACKEND"
-                },
+                text = "0 LISTINGS",
                 modifier = Modifier.padding(horizontal = 20.dp),
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
-                color = if (backendListings != null) FarmLime else TextOnDarkMuted,
+                color = TextOnDarkMuted,
             )
 
             Spacer(Modifier.height(10.dp))
@@ -267,30 +242,6 @@ fun FarmerListingsScreen(navController: NavController, lang: String, onLangChang
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
-}
-
-private fun ApiListing.toFarmerListing(index: Int): Listing {
-    val emoji = when {
-        produceType.contains("tomato", ignoreCase = true) -> "🍅"
-        produceType.contains("kale", ignoreCase = true) || produceType.contains("sukuma", ignoreCase = true) -> "🥬"
-        produceType.contains("potato", ignoreCase = true) -> "🥔"
-        produceType.contains("onion", ignoreCase = true) -> "🧅"
-        else -> "🌿"
-    }
-    val qty = quantityKg.toInt().coerceAtLeast(0)
-    val price = pricePerKg.toInt().coerceAtLeast(0)
-    return Listing(
-        emoji = emoji,
-        name = produceType.ifBlank { "Produce" },
-        nameSw = produceType.ifBlank { "Mazao" },
-        qty = qty,
-        unit = "kg",
-        pricePerUnit = price,
-        status = if (active) ListingStatus.Live else ListingStatus.Expired,
-        date = if (createdAt.isBlank()) "API" else "API",
-        ordersCount = 0,
-        earnings = 0,
-    )
 }
 
 @Composable

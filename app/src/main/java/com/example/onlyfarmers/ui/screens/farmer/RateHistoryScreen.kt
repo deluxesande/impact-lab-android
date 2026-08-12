@@ -59,28 +59,12 @@ private data class PeriodData(
     val brokerRate: Int,
 )
 
-private val periods = listOf(
-    PeriodData(
-        label = "1W", bars = listOf(0.72f, 0.68f, 0.80f, 0.75f, 0.85f, 0.90f, 1.00f),
-        xLabels = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"),
-        current = 45, delta = 6, brokerRate = 18,
-    ),
-    PeriodData(
-        label = "1M", bars = listOf(0.60f, 0.55f, 0.65f, 0.58f, 0.70f, 0.75f, 0.68f, 0.80f, 0.72f, 0.85f, 0.78f, 0.90f, 0.82f, 0.95f, 0.88f, 1.00f),
-        xLabels = listOf("Wk1", "", "", "", "Wk2", "", "", "", "Wk3", "", "", "", "Wk4", "", "", ""),
-        current = 45, delta = 8, brokerRate = 18,
-    ),
-    PeriodData(
-        label = "3M", bars = listOf(0.50f, 0.55f, 0.48f, 0.60f, 0.58f, 0.65f, 0.62f, 0.70f, 0.68f, 0.75f, 0.72f, 0.80f, 0.78f, 0.85f, 0.82f, 0.88f, 0.85f, 0.90f, 0.88f, 0.92f, 0.90f, 0.95f, 0.92f, 1.00f),
-        xLabels = listOf("May", "", "", "", "", "", "", "", "Jun", "", "", "", "", "", "", "", "Jul", "", "", "", "", "", "", ""),
-        current = 45, delta = 12, brokerRate = 18,
-    ),
-)
+private val periods = emptyList<PeriodData>()
 
 @Composable
 fun RateHistoryScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
     var selectedPeriod by remember { mutableIntStateOf(0) }
-    val data = periods[selectedPeriod]
+    val data = periods.getOrNull(selectedPeriod) ?: PeriodData("", emptyList(), emptyList(), 0, 0, 0)
 
     Box(modifier = Modifier.fillMaxSize().background(BoardInk)) {
         Column(
@@ -110,7 +94,7 @@ fun RateHistoryScreen(navController: NavController, lang: String, onLangChange: 
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "TOMATOES · KIAMBU",
+                        text = "",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
@@ -296,17 +280,17 @@ fun RateHistoryScreen(navController: NavController, lang: String, onLangChange: 
             ) {
                 RateStat(
                     label = if (lang == "EN") "Period high" else "Juu zaidi",
-                    value = "KES 48",
+                    value = "KES 0",
                     modifier = Modifier.weight(1f),
                 )
                 RateStat(
                     label = if (lang == "EN") "Period low" else "Chini zaidi",
-                    value = "KES 38",
+                    value = "KES 0",
                     modifier = Modifier.weight(1f),
                 )
                 RateStat(
                     label = if (lang == "EN") "Average" else "Wastani",
-                    value = "KES 43",
+                    value = "KES 0",
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -342,9 +326,9 @@ fun RateHistoryScreen(navController: NavController, lang: String, onLangChange: 
                 }
                 Text(
                     text = if (lang == "EN")
-                        "Tomato rates in Kiambu trend up 8–12% in late July historically. Post-rains supply dip expected — consider listing now to lock in this week's rate."
+                        ""
                     else
-                        "Bei ya nyanya Kiambu huongezeka 8–12% mwishoni mwa Julai. Baada ya mvua, usambazaji hupungua — fikiria kuweka orodha sasa ili kupata bei ya wiki hii.",
+                        "",
                     style = MaterialTheme.typography.bodySmall.copy(
                         lineHeight = 1.55.em,
                     ),

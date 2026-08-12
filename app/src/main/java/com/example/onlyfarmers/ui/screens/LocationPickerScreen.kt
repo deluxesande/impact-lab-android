@@ -49,25 +49,14 @@ import com.example.onlyfarmers.ui.theme.LightSurface
 import com.example.onlyfarmers.ui.theme.TextMuted
 import com.example.onlyfarmers.ui.theme.TextSubtle
 
-private val recentLocations = listOf(
-    "Kilimani, Nairobi" to "Argwings Kodhek Rd",
-    "Westlands, Nairobi" to "Westgate Mall area",
-    "Karen, Nairobi" to "Karen Road",
-    "Lavington, Nairobi" to "James Gichuru Rd",
-)
-
-private val suggestions = listOf(
-    "Kileleshwa, Nairobi",
-    "Parklands, Nairobi",
-    "South C, Nairobi",
-    "Ngong Road, Nairobi",
-)
+private val recentLocations = emptyList<Pair<String, String>>()
+private val suggestions = emptyList<String>()
 
 // LocationPicker — address search + confirm
 @Composable
 fun LocationPickerScreen(navController: NavController, lang: String) {
     var query by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf("Kilimani, Nairobi") }
+    var selected by remember { mutableStateOf("") }
 
     val displayList = if (query.isEmpty()) recentLocations
     else recentLocations.filter { it.first.contains(query, ignoreCase = true) } +
@@ -159,7 +148,7 @@ fun LocationPickerScreen(navController: NavController, lang: String) {
                         color = BuyerGreen,
                     )
                     Text(
-                        text = if (lang == "EN") "GPS accurate to ~50m" else "GPS sahihi hadi ~50m",
+                        text = if (lang == "EN") "GPS accurate to ~0m" else "GPS sahihi hadi ~0m",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = BuyerGreen.copy(alpha = 0.7f),
                     )

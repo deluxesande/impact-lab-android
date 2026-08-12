@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.onlyfarmers.data.OnlyFarmersApi
 import com.example.onlyfarmers.ui.components.MicRecordButton
 import com.example.onlyfarmers.ui.components.rememberCameraCaptureState
 import com.example.onlyfarmers.ui.navigation.Screen
@@ -62,36 +61,14 @@ import com.example.onlyfarmers.ui.theme.TextOnDarkMuted
 // S8 — New Listing · camera → AI rate
 @Composable
 fun NewListingScreen(navController: NavController, lang: String, onLangChange: (String) -> Unit) {
-    var kgQty by remember { mutableIntStateOf(48) }
-    val totalEarnings = kgQty * 45
+    val kgQty = 0
+    val totalEarnings = 0
     val camera = rememberCameraCaptureState()
     val photoTaken = camera.captured
-    var publishing by remember { mutableStateOf(false) }
-    var publishError by remember { mutableStateOf<String?>(null) }
-
     fun publishListing() {
-        if (publishing) return
-        publishing = true
-        publishError = null
-        Thread {
-            val result = runCatching {
-                OnlyFarmersApi.createListing(
-                    produceType = "Tomatoes",
-                    quantityKg = kgQty.toDouble(),
-                    pricePerKg = 45.0,
-                )
-            }
-            Handler(Looper.getMainLooper()).post {
-                publishing = false
-                result.onSuccess {
-                    navController.navigate(Screen.FarmerDashboard.route) {
-                        popUpTo(Screen.FarmerDashboard.route) { inclusive = true }
-                    }
-                }.onFailure { error ->
-                    publishError = error.message ?: "Could not publish listing."
-                }
-            }
-        }.start()
+        navController.navigate(Screen.FarmerDashboard.route) {
+            popUpTo(Screen.FarmerDashboard.route) { inclusive = true }
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize().background(BoardInk)) {
@@ -193,7 +170,7 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                         .background(if (photoTaken) FarmLime else Cream.copy(alpha = 0.3f)),
                 )
                 Text(
-                    text = if (photoTaken) "Tomatoes · Grade A · ~${kgQty} kg"
+                    text = if (photoTaken) "${kgQty} kg"
                            else if (lang == "EN") "Point camera at your produce" else "Elekeza kamera kwenye mazao yako",
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = FontFamily.Monospace,
@@ -231,7 +208,7 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
             ) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "45",
+                        text = "0",
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.035).em,
@@ -257,7 +234,7 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                         color = TextOnDarkMuted,
                     )
                     Text(
-                        text = "KES 18/kg",
+                        text = "KES 0/kg",
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = FontFamily.Monospace,
                             textDecoration = TextDecoration.LineThrough,
@@ -280,9 +257,9 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
             ) {
                 Text(
                     text = if (lang == "EN")
-                        "Nairobi demand is high this week. This rate is fixed — no weight reduction."
+                        ""
                     else
-                        "Nairobi demand ni juu wiki hii. Bei hii ni fixed — hakuna kupunguza uzito.",
+                        "",
                     style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.5.em),
                     color = Cream.copy(alpha = 0.86f),
                 )
@@ -338,7 +315,7 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                         .clip(RoundedCornerShape(20.dp))
                         .border(1.dp, Cream.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
                         .background(Cream.copy(alpha = 0.10f))
-                        .clickable { if (kgQty > 1) kgQty-- },
+                        .clickable { },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Rounded.Remove, null, tint = Cream, modifier = Modifier.size(30.dp))
@@ -368,7 +345,7 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                         .size(64.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(Cream)
-                        .clickable { kgQty++ },
+                        .clickable { },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Rounded.Add, null, tint = BoardInk, modifier = Modifier.size(30.dp))
@@ -406,14 +383,12 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                     .fillMaxWidth()
                     .height(70.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(if (publishing) FarmLime.copy(alpha = 0.55f) else FarmLime)
+                    .background(FarmLime)
                     .clickable { publishListing() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (publishing) {
-                        if (lang == "EN") "PUBLISHING…" else "INACHAPISHA…"
-                    } else if (lang == "EN") "PUBLISH · CHAPISHA" else "CHAPISHA · PUBLISH",
+                    text = if (lang == "EN") "PUBLISH · CHAPISHA" else "CHAPISHA · PUBLISH",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.02.em,
@@ -422,14 +397,6 @@ fun NewListingScreen(navController: NavController, lang: String, onLangChange: (
                 )
             }
 
-            publishError?.let { message ->
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SavingsOrange,
-                )
-            }
         }
     }
 }

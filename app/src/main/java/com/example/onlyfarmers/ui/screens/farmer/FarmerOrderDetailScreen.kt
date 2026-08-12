@@ -54,10 +54,7 @@ import com.example.onlyfarmers.ui.theme.TextOnDarkMuted
 
 private data class OrderLineItem(val nameEN: String, val nameSW: String, val qty: String, val payout: Int)
 
-private val orderLines = listOf(
-    OrderLineItem("Tomatoes", "Nyanya", "20 kg", 900),
-    OrderLineItem("Sukuma wiki", "Sukuma wiki", "8 bunches", 200),
-)
+private val orderLines = emptyList<OrderLineItem>()
 
 @Composable
 fun FarmerOrderDetailScreen(navController: NavController, ref: String, lang: String, onLangChange: (String) -> Unit) {
@@ -92,7 +89,7 @@ fun FarmerOrderDetailScreen(navController: NavController, ref: String, lang: Str
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "ORD-${ref.take(6).uppercase()}",
+                        text = "0",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
@@ -169,7 +166,7 @@ fun FarmerOrderDetailScreen(navController: NavController, ref: String, lang: Str
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Njoki M.",
+                            text = "",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = Cream,
                         )
@@ -180,7 +177,7 @@ fun FarmerOrderDetailScreen(navController: NavController, ref: String, lang: Str
                         ) {
                             Icon(Icons.Rounded.Place, null, tint = TextOnDarkMuted, modifier = Modifier.size(11.dp))
                             Text(
-                                text = "Kilimani · 6.2 km",
+                                text = "0 km",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                 color = TextOnDarkMuted,
                             )
@@ -204,7 +201,7 @@ fun FarmerOrderDetailScreen(navController: NavController, ref: String, lang: Str
                 ) {
                     Icon(Icons.Rounded.Schedule, null, tint = TextOnDarkMuted, modifier = Modifier.size(13.dp))
                     Text(
-                        text = if (lang == "EN") "Picked up Sat 19 Jul · 11:30 AM" else "Ilichukuliwa Juma 19 Jul · 11:30 AM",
+                        text = "",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextOnDarkMuted,
                     )
@@ -330,7 +327,7 @@ fun FarmerOrderDetailScreen(navController: NavController, ref: String, lang: Str
                         color = Cream,
                     )
                     Text(
-                        text = if (lang == "EN") "Paid to M-Pesa · Sat 19 Jul" else "Imetumwa M-Pesa · Juma 19 Jul",
+                        text = "",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                         color = TextOnDarkMuted,
                     )

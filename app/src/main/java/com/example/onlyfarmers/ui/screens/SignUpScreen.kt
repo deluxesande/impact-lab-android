@@ -116,12 +116,7 @@ fun SignUpScreen(
     fun signUpWithGoogle() {
         if (loading) return
         errorMessage = null
-        startSession(
-            BackendSession(
-                userId = "android:google:$role",
-                role = if (isFarmer) "farmer" else "consumer",
-            ),
-        )
+        navController.navigate(Screen.ClerkAuth.createRoute(role))
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(

@@ -102,13 +102,13 @@ fun AccountScreen(navController: NavController, lang: String, onLangChange: (Str
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Amina Waweru",
+                    text = "",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = BoardInk,
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = "amina.w@gmail.com",
+                    text = "",
                     style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                     color = TextMuted,
                 )
@@ -119,9 +119,9 @@ fun AccountScreen(navController: NavController, lang: String, onLangChange: (Str
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    StatChip(value = "4", label = if (lang == "EN") "orders" else "oda")
-                    StatChip(value = "KES 565", label = if (lang == "EN") "saved" else "iliyookoa")
-                    StatChip(value = "3", label = if (lang == "EN") "farmers" else "wakulima")
+                    StatChip(value = "0", label = if (lang == "EN") "orders" else "oda")
+                    StatChip(value = "KES 0", label = if (lang == "EN") "saved" else "iliyookoa")
+                    StatChip(value = "0", label = if (lang == "EN") "farmers" else "wakulima")
                 }
             }
 
@@ -132,7 +132,7 @@ fun AccountScreen(navController: NavController, lang: String, onLangChange: (Str
                 SettingsRow(
                     icon = Icons.Rounded.Place,
                     label = if (lang == "EN") "Delivery address" else "Anwani ya uwasilishaji",
-                    value = "Kilimani, Nairobi",
+                    value = "",
                 )
             }
 

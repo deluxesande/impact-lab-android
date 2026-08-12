@@ -56,13 +56,7 @@ import com.example.onlyfarmers.ui.theme.TextOnDarkMuted
 private data class WeekBar(val label: String, val fraction: Float, val style: BarType)
 private enum class BarType { Solid, Active, Forecast }
 
-private val weekBars = listOf(
-    WeekBar("W1", 0.39f, BarType.Solid),
-    WeekBar("W2", 0.58f, BarType.Solid),
-    WeekBar("W3", 0.49f, BarType.Solid),
-    WeekBar("W4", 0.81f, BarType.Active),
-    WeekBar("W5", 0.60f, BarType.Forecast),
-)
+private val weekBars = emptyList<WeekBar>()
 
 // S10 — Pesa · earnings + AI forecast
 @Composable
@@ -115,7 +109,7 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(
-                        text = "18,400",
+                        text = "0",
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.03).em,
@@ -148,7 +142,7 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                     ) {
                         Icon(Icons.Rounded.TrendingUp, null, tint = BoardInk, modifier = Modifier.size(13.dp))
                         Text(
-                            text = "31% vs June",
+                            text = "0%",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
@@ -263,7 +257,7 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                         verticalAlignment = Alignment.Bottom,
                     ) {
                         Text(
-                            text = if (lang == "EN") "Tomatoes · Kisumu" else "Nyanya · Kisumu",
+                            text = "",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                             color = BoardInk,
                         )
@@ -277,7 +271,7 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                         ) {
                             Icon(Icons.Rounded.TrendingDown, null, tint = BoardInk, modifier = Modifier.size(13.dp))
                             Text(
-                                text = "12%",
+                                text = "0%",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold),
                                 color = BoardInk,
                             )
@@ -286,9 +280,9 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = if (lang == "EN")
-                            "Oversupply. Hold 3 days — price will rise to KES 52."
+                            ""
                         else
-                            "Oversupply. Shikilia siku 3 — bei itapanda hadi KES 52.",
+                            "",
                         style = MaterialTheme.typography.bodySmall.copy(lineHeight = 1.5.em),
                         color = BoardInk,
                     )
@@ -325,7 +319,7 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                         ) {
                             Icon(Icons.Rounded.TrendingUp, null, tint = FarmLime, modifier = Modifier.size(13.dp))
                             Text(
-                                text = "22%",
+                                text = "0%",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold),
                                 color = FarmLime,
                             )
@@ -370,7 +364,7 @@ fun EarningsScreen(navController: NavController, lang: String, onLangChange: (St
                             color = BoardInk,
                         )
                         Text(
-                            text = "KES 18,400 available now",
+                            text = "KES 0 available now",
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                             color = Color(0xFF6D6A5E),
                         )
